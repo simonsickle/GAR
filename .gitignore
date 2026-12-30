@@ -1,0 +1,14 @@
+.cache/
+.venv/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.sqlite*
+*.gguf
+.DS_Store
+/build/
+/dist/
+/data/*
+!/data/README.md
+/results/scratch/
