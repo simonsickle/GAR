@@ -6,7 +6,7 @@ from collections import Counter
 from statistics import fmean
 
 from gar.loop import LOOP_METHODS
-from gar.metrics import aggregate, paired, score
+from gar.metrics import aggregate, normalize, paired, score
 from scripts.loop_audit import prefix
 from scripts.sensitivity import clustered_interval, clusters
 
@@ -54,6 +54,44 @@ def exposure(trace):
     for stage in stages:
         seen.update(stage["retrieved"])
     return len(seen), sum(len(s["searches"]) for s in stages)
+
+
+def answer_changes(igar, control):
+    """Separate changed abstentions from corrections to an attempted answer."""
+
+    def category(s):
+        if s["abstain"]:
+            return "blank"
+        if s["em"]:
+            return "exact"
+        return "partial" if s["f1"] else "no_overlap"
+
+    return dict(
+        sorted(
+            Counter(
+                f"{category(a)}_to_{category(b)}" for a, b in zip(control, igar, strict=True)
+            ).items()
+        )
+    )
+
+
+def draft_outcomes(rows, values, method):
+    """Trace the fate of guesses without treating agreement as evidence."""
+    counts = Counter()
+    for row, s in zip(rows, values, strict=True):
+        t = row["runs"][method]
+        if not s["any_em"]:
+            counts["all_guesses_missed"] += 1
+            counts["recovered"] += s["em"]
+            counts["recovered_with_exact_sources"] += s["grounded_em"]
+            if not s["abstain"] and normalize(t["answer"]) in {
+                normalize(d["answer"]) for d in t["drafts"]
+            }:
+                counts["returned_nonmatching_guess"] += 1
+        elif s["first_em"]:
+            counts["first_guess_exact"] += 1
+            counts["first_exact_lost"] += 1 - s["em"]
+    return dict(counts)
 
 
 def openings(rows, method, control):
@@ -112,6 +150,12 @@ def diagnostics(rows, titles, draws=5000):
         )
         for method in methods
         if method != "igar"
+    }
+    results["answer_changes"] = {
+        m: answer_changes(measured["igar"], measured[m]) for m in methods if m != "igar"
+    }
+    results["draft_outcomes"] = {
+        m: draft_outcomes(rows, measured[m], m) for m in methods if "any_em" in measured[m][0]
     }
     results["context_changes"] = {
         (method or "opening"): complete_change(rows, method)

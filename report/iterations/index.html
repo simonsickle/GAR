@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>GAR · The value of another search</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 38 32" width="38" height="32" fill="none" aria-hidden="true">
+        <path d="M2 9h31m-7-7 7 7-7 7M36 23H5m7-7-7 7 7 7" stroke="currentColor" stroke-linejoin="round" stroke-width="3"/>
+      </svg>GAR
+    </div>
+    <span class="eyebrow">Study 02 <span class="slash">/</span> <span id="model">Local inference</span></span>
+    <a href="#explore" id="skip" hidden>Inspect answers ↓</a>
+  </header>
+  <p id="loading" role="status">Opening the saved questions and sources…</p>
+  <noscript>Open this file in a browser with JavaScript enabled to explore the results offline.</noscript>
+  <div id="app" hidden>
+    <div class="intro">
+      <h1>Is another search<br>worth it?</h1>
+      <p>Iterative GAR starts with three guesses. It searches for evidence, follows a new lead, then answers from the sources alone. Compare the extra work with the answers it changes.</p>
+    </div>
+    <nav aria-label="Choose an experiment" id="tabs"></nav>
+    <label class="mobile-tabs" for="dataset">Experiment<select id="dataset"></select></label>
+    <section class="overview" aria-labelledby="title">
+      <div class="caption">
+        <div><h2 id="title"></h2><p class="muted" id="scope"></p></div>
+        <div class="controls">
+          <label>Measure <select id="measure"></select></label>
+          <label>Compare with <select id="control"></select></label>
+        </div>
+      </div>
+      <div id="headline" aria-live="polite"></div>
+      <div class="board">
+        <div class="scroll"><table id="methods" aria-label="Performance by method"></table></div>
+        <p id="explain" class="muted"></p>
+      </div>
+      <div id="slices"></div>
+      <details class="block" id="attribution"><summary>What did the initial guesses add?</summary><div id="factor"></div></details>
+      <details class="block" id="method-notes"><summary>Methods, uncertainty and limitations</summary><div id="notes"></div></details>
+    </section>
+    <section class="budget" aria-labelledby="cap-heading">
+      <div>
+        <div class="eyebrow">Search budget</div>
+        <h2 id="cap-heading">How much did later rounds change?</h2>
+        <p id="cap-intro" class="muted"></p>
+      </div>
+      <div>
+        <div aria-label="Select a round limit" id="caps"></div>
+        <p id="effect" aria-live="polite"></p>
+      </div>
+    </section>
+    <section id="explore" aria-labelledby="questions">
+      <div class="line"><h2 id="questions">Inside the answers</h2><label>Compare with <select id="compare"></select></label></div>
+      <p id="instruction" class="muted"></p>
+      <div class="filters" id="filters" aria-label="Filter by outcome"></div>
+      <div class="browse">
+        <input type="search" id="search" placeholder="Search questions or reference answers" aria-label="Search questions or reference answers">
+        <label id="group-label"><span class="visually-hidden">Question group</span><select id="group"></select></label>
+        <div class="pager">
+          <button type="button" id="previous" aria-label="Previous question">←</button>
+          <span id="position" aria-live="polite"></span>
+          <button type="button" id="next" aria-label="Next question">→</button>
+        </div>
+      </div>
+      <article id="case" aria-live="polite"></article>
+    </section>
+    <footer>
+      <div class="eyebrow">GAR <span class="slash">/</span> Study 02</div>
+      <p>Saved local predictions and reference labels. No model or connection is needed to explore them. <a href="https://github.com/simonsickle/GAR/blob/main/docs/iterations.md">Study design</a> · <a href="https://github.com/simonsickle/GAR/tree/main/results/iterations">Full traces</a> · <a href="https://github.com/simonsickle/GAR/blob/main/data/README.md">Dataset credits and licenses</a></p>
+      <p>Adapted from <a href="https://hotpotqa.github.io/">HotpotQA</a> by Yang et al., <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD</a> by Rajpurkar et al. and <a href="https://github.com/StonyBrookNLP/musique">MuSiQue</a> by Trivedi et al. Wikipedia excerpts and derived HotpotQA and SQuAD material retain <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. MuSiQue annotations are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    </footer>
+  </div>
+</main>
+<script id="data" type="application/octet-stream">__COMPRESSED__</script>
+<script>/*CODE*/</script>
+</body>
+</html>

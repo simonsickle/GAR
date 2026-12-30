@@ -170,6 +170,25 @@ With both models installed on Apple Silicon and port 8080 available, the followi
 
 For a quick local trial on unseen documents of your own, use the example above with `--methods rag gar igar`. With a compatible local server on any platform you can also run `scripts.benchmark` directly. The core library imports and runs without the study dependencies.
 
+Build the complete scorecards, paired comparisons, Markdown chart and interactive HTML after collecting all trials. The command below expects the original `results/withheld` control traces and the prepared datasets. It repeats every BM25 query. Omit `--full` to verify rankings and evidence against saved search hits instead. No model is needed for this step.
+
+```sh
+.venv/bin/python -m scripts.iteration_results --raw .cache/loop-runs \
+    --out .cache/iterative-report --full
+```
+
+For an independent token audit, run the two models separately on different unused loopback ports. The launcher creates one local log per port. With a fresh output directory and no other requests to those servers, the following commands produce a timing file that can be verified alongside the predictions. The raw logs stay outside the report.
+
+```sh
+GAR_PORT=18193 .venv/bin/python -m scripts.iteration_study --out .cache/measured \
+    --trials hotpot early musique squad withheld
+GAR_PORT=18194 .venv/bin/python -m scripts.iteration_study --out .cache/measured --trials small
+.venv/bin/python -m scripts.runtime_check --root .cache/measured \
+    --qwen4-log .cache/ask-18193.log --small-log .cache/ask-18194.log
+```
+
+Use `--raw .cache/measured` when building that report. The optional log importer checks one uninterrupted run per server. The ordinary benchmark and report also work with resumed checkpoints.
+
 ## Reproduce the original study
 
 **Read the saved results without inference.** Open `results/index.html` in a recent browser. Each main run directory has a manifest, machine-readable scores, a CSV and compressed JSONL traces. This command checks the pairings and recalculates scores and intervals directly from the archived traces.

@@ -77,6 +77,8 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(stats["context_changes"]["opening"], {"partial_to_full": 1})
         self.assertEqual(stats["usage"]["igar"]["distinct_documents"], 3)
         self.assertEqual(stats["usage"]["igar"]["calls"], 4)
+        self.assertEqual(stats["answer_changes"]["rag"], {"no_overlap_to_exact": 1})
+        self.assertEqual(stats["draft_outcomes"]["igar"]["recovered_with_exact_sources"], 1)
         self.assertEqual(stats["depth"]["igar"]["2"]["scores"]["em"], 0)
         self.assertEqual(stats["depth"]["igar"]["3"]["scores"]["em"], 1)
         self.assertEqual(stats["clustered_em"]["rag"]["difference"], 1)

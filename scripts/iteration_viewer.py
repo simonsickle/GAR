@@ -1,0 +1,189 @@
+"""Build a self-contained evidence explorer for the completed iterative trials."""
+
+from __future__ import annotations
+
+import base64
+import gzip
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from gar.metrics import aggregate, score
+from gar.pipeline import PASSAGE_CHARS
+from gar.retrieval import load_documents
+from scripts.analyze import load, verify
+from scripts.benchmark import digest
+from scripts.iteration_results import DATA, PREVIOUS, previous_withheld, read_json
+from scripts.iteration_stats import metrics
+from scripts.iteration_study import ROOT, TRIALS
+from scripts.loop_audit import prefix
+
+TEMPLATES = ROOT / "report/iterations"
+DISPLAY = ("hotpot", "musique", "squad", "small", "withheld")
+ORDER = ("rag", "gar", "iterative", "refine-rag", "matched-rag", "igar")
+
+
+def proposals(drafts, searches, verdicts=()):
+    result = []
+    for i, draft in enumerate(drafts):
+        entry = dict(draft)
+        if searches:
+            support, check = searches[2 * i : 2 * i + 2]
+            entry.update(queries=[support["query"], check["query"]])
+        if verdicts:
+            entry.update(verdicts[i])
+        result.append(entry)
+    return result
+
+
+def brief(trace, case, needed):
+    """Keep every passage shown and the actual query text. Full rank lists stay in JSONL."""
+    scores = score(trace, case)
+    data = {key: trace[key] for key in ("answer", "citations", "retrieved", "initial")}
+    data.update(
+        {
+            key: scores.get(key)
+            for key in ("em", "f1", "all_retrieved", "grounded_em", "abstain", "outside")
+        }
+    )
+    data["seconds"] = round(scores["seconds"], 4)
+    data["tokens"] = scores["input_tokens"] + scores["output_tokens"]
+    data["drafts"] = proposals(trace["drafts"], trace["searches"][1:], trace["verdicts"])
+    needed.update(trace["retrieved"])
+    needed.update(trace["initial"])
+    if "rounds" in trace:
+        data["stop"] = trace["stop"]
+        steps = []
+        for step in trace["rounds"]:
+            needed.update(step["retrieved"])
+            item = {
+                key: step[key]
+                for key in (
+                    "stage",
+                    "retrieved",
+                    "retained",
+                    "facts",
+                    "transition",
+                    "bridges",
+                )
+            }
+            item["elapsed"] = round(step["elapsed"], 4)
+            item["lookups"] = proposals(step["lookups"], step["searches"])
+            steps.append(item)
+        data["rounds"] = steps
+    return data
+
+
+def verified(root, name):
+    directory = root / name
+    summary = read_json(directory / "summary.json")
+    if digest(directory / "predictions.jsonl.gz") != summary["trace_sha256"]:
+        raise ValueError(f"Modified archive in {name}")
+    meta, rows = load(directory)
+    config = meta["configuration"]
+    if digest(DATA / config["dataset"] / "docs.jsonl") != config["docs_sha256"]:
+        raise ValueError(f"Modified passage file in {name}")
+    for row in rows:
+        verify(row, config["k"])
+    return config, rows, summary
+
+
+def make_experiment(root, name, analysis, needed):
+    config, rows, summary = verified(root, name)
+    diagnostic = read_json(root / name / "diagnostics.json")
+    removed = name == "withheld"
+    alt = None
+    original = {}
+    scores = summary["scores"]
+    comparisons = summary["igar_minus"]
+    if name == "hotpot":
+        _, alt, _ = verified(root, "early")
+        study = analysis["attribution"]
+        for key, condition in (("once", "draft_once"), ("early", "draft_early")):
+            scores[key] = study["scores"][condition]
+            comparisons[key] = study["contrasts"]["draft_loop_minus_" + condition]
+            for group, values in summary["groups"].items():
+                subset = [row for row in alt if row["case"]["group"] == group]
+                values[key] = aggregate(metrics(subset, "igar", 1 if key == "once" else None))
+    if removed:
+        alt = previous_withheld(config)
+        previous = load(PREVIOUS / "squad")[1]
+        original = {r["case"]["id"]: r["case"] for r in previous}
+        scores = analysis["missing_source"]["scores"]
+        comparisons = {
+            k: {"abstain": v} for k, v in analysis["missing_source"]["igar_minus"].items()
+        }
+    cases = []
+    dataset = config["dataset"]
+    for i, row in enumerate(rows):
+        question = row["case"]
+        needed[dataset].update(question["gold"])
+        runs = dict(row["runs"])
+        case = dict(question)
+        if alt is not None:
+            other = alt[i]
+            if other["case"] != question:
+                raise ValueError("Unpaired controls")
+            if removed:
+                for key in ("rag", "gar", "iterative"):
+                    runs[key] = other["runs"][key]
+                before = original[question["id"]]
+                case["removed"] = {"answers": before["answers"], "id": before["gold"][0]}
+                needed["squad"].update(before["gold"])
+            else:
+                runs["early"] = other["runs"]["igar"]
+                runs["once"] = prefix(runs["early"], 1)
+        case["runs"] = {key: brief(trace, question, needed[dataset]) for key, trace in runs.items()}
+        cases.append(case)
+    return {
+        "dataset": dataset,
+        "model": config["model"],
+        "docs": config["docs"],
+        "n": len(cases),
+        "keys": [k for k in (*ORDER, "once", "early") if k in scores],
+        "scores": scores,
+        "comparisons": comparisons,
+        "groups": summary["groups"] if not removed else {},
+        "depth": diagnostic["depth"]["igar"],
+        "usage": diagnostic["usage"],
+        "cases": cases,
+    }
+
+
+def payload(root):
+    analysis = read_json(root / "analysis.json")
+    needed = defaultdict(set)
+    experiments = {name: make_experiment(root, name, analysis, needed) for name in DISPLAY}
+    documents = {}
+    for dataset, keys in needed.items():
+        documents[dataset] = {
+            d.id: [d.title, d.text[:PASSAGE_CHARS]]
+            for d in load_documents(DATA / dataset / "docs.jsonl")
+            if d.id in keys
+        }
+        if set(documents[dataset]) != keys:
+            raise ValueError(f"Missing source text for {dataset}")
+    return {"experiments": experiments, "sources": documents, "analysis": analysis}
+
+
+def render(content):
+    raw = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode()
+    packed = base64.b64encode(gzip.compress(raw, compresslevel=6, mtime=0)).decode("ascii")
+    return (
+        (TEMPLATES / "index.html")
+        .read_text()
+        .replace("/*STYLE*/", (TEMPLATES / "study.css").read_text())
+        .replace("/*CODE*/", (TEMPLATES / "study.js").read_text())
+        .replace("__COMPRESSED__", packed)
+    )
+
+
+def build(root: Path):
+    data = payload(root)
+    for key in DISPLAY:
+        if data["experiments"][key]["n"] != TRIALS[key].n:
+            raise ValueError(f"Incomplete study in {key}")
+    (root / "index.html").write_text(render(data), encoding="utf-8")
+    from scripts.iteration_chart import chart
+
+    (root / "comparison.svg").write_text(chart(data["experiments"]["hotpot"]), encoding="utf-8")
