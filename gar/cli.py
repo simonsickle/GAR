@@ -5,9 +5,11 @@ import json
 import os
 from pathlib import Path
 
+from .loop import DEFAULT_ROUNDS, LOOP_METHODS, MAX_ROUNDS, LoopResult
+from .methods import METHODS, run
 from .metrics import rejected_final
 from .model import LocalModel, ModelError
-from .pipeline import METHODS, PASSAGE_CHARS, Result, run
+from .pipeline import PASSAGE_CHARS, Result
 from .retrieval import Index, load_documents
 from .search import retrieve
 from .verification import AnswerFirstModel
@@ -27,6 +29,17 @@ def connect_options(parser: argparse.ArgumentParser):
         "--vectors", type=Path, help="Optional directory for cached document vectors"
     )
     parser.add_argument("-k", type=int, default=5, help="Number of passages for the reader")
+    parser.add_argument(
+        "--rounds",
+        type=int,
+        choices=range(1, MAX_ROUNDS + 1),
+        help=f"Maximum evidence passes for igar, matched-rag and refine-rag (default {DEFAULT_ROUNDS})",
+    )
+    parser.add_argument(
+        "--early-stop",
+        action="store_true",
+        help="Let the loop answer on its first pass and follow up only when evidence is missing",
+    )
 
 
 def make_index(path: Path, args) -> Index:
@@ -60,6 +73,23 @@ def describe(result: Result, index: Index):
         print(f"     Look up {draft.subject} · check {draft.check}")
         if verdict and verdict["sources"]:
             print(f"     Evidence: {', '.join(verdict['sources'])}")
+    if isinstance(result, LoopResult):
+        for i, step in enumerate(result.rounds, 1):
+            print(f"  Round {i} · {step.stage} · {len(step.retrieved)} passages")
+            if step.stage == "refine" and step.retained:
+                print(f"    Selected to keep · {', '.join(step.retained)}")
+            if step.bridges:
+                print(f"    Earlier connection · {', '.join(step.bridges)}")
+            for fact in step.facts:
+                print(f"    [{fact.document}] {fact.quote}")
+            for lookup in step.lookups:
+                action = "Looked up" if step.searches else "Proposed"
+                print(
+                    f"    {action} {lookup.subject} · test {lookup.answer} · check {lookup.check}"
+                )
+            if step.transition in {"repeated", "exhausted"} and i < len(result.rounds):
+                print("    No new passage. Reviewing the current evidence.")
+        print(f"  Stopped · {result.stop}")
     for key in result.citations:
         doc = index.docs[key]
         title = doc.title + " · " if doc.title and doc.title != key else ""
@@ -74,9 +104,13 @@ def describe(result: Result, index: Index):
 def trace_for_user(result: Result, index: Index):
     trace = result.trace()
     trace["rejected_final_draft_numbers"] = rejected_final(trace)
+    keys = result.retrieved + result.initial
+    if isinstance(result, LoopResult):
+        for step in result.rounds:
+            keys.extend(step.retrieved)
     trace["passages"] = {
         key: {"title": index.docs[key].title, "text": index.docs[key].text[:PASSAGE_CHARS]}
-        for key in dict.fromkeys(result.retrieved + result.initial)
+        for key in dict.fromkeys(keys)
     }
     return trace
 
@@ -88,7 +122,10 @@ def argument_parser():
         "--docs", type=Path, required=True, help="JSONL, Markdown, text file or folder"
     )
     parser.add_argument(
-        "--method", choices=(*METHODS, "compare", "retry", "retrieve"), default="gar"
+        "--method",
+        choices=(*METHODS, "compare", "compare-iterative", "retry", "retrieve"),
+        default="gar",
+        help="igar generates first. iterative is the original retrieval-first baseline.",
     )
     parser.add_argument("--json", action="store_true", help="Include all query and evidence traces")
     parser.add_argument(
@@ -100,8 +137,27 @@ def argument_parser():
     return parser
 
 
-def answer(index, model, question, method, k=5):
+def answer(index, model, question, method, k=5, max_rounds=None, early_stop=False):
     """Return each attempt in order. The last one is final for the retry policy."""
+    if method == "compare-iterative":
+        return [
+            run(
+                index,
+                model,
+                question,
+                key,
+                k,
+                max_rounds=max_rounds if key in LOOP_METHODS else None,
+                early_stop=early_stop and key in LOOP_METHODS,
+            )
+            for key in ("rag", "gar", "iterative", *LOOP_METHODS)
+        ]
+    if method in LOOP_METHODS:
+        return [
+            run(index, model, question, method, k, max_rounds=max_rounds, early_stop=early_stop)
+        ]
+    if max_rounds is not None or early_stop:
+        raise ValueError("Loop controls require an evidence loop or compare-iterative")
     if method not in {"compare", "retry"}:
         return [run(index, model, question, method, k)]
     initial = run(index, model, question, "rag", k)
@@ -114,8 +170,13 @@ def query(parser, args):
     index = None
     try:
         index = make_index(args.docs, args)
-        if args.answer_first and args.method in {"rag", "wide", "blind", "retrieve"}:
+        if args.answer_first and args.method not in {"gar", "iterative", "retry", "compare"}:
             parser.error("--answer-first requires a reader that labels guesses")
+        if (args.rounds is not None or args.early_stop) and args.method not in {
+            *LOOP_METHODS,
+            "compare-iterative",
+        }:
+            parser.error("Loop controls require an evidence loop or compare-iterative")
         model = (AnswerFirstModel if args.answer_first else LocalModel)(args.url, args.model)
         if args.method == "retrieve":
             docs = retrieve(index, model, args.question, args.k)
@@ -128,7 +189,9 @@ def query(parser, args):
                 if not docs:
                     print("No passages found.")
             return
-        attempts = answer(index, model, args.question, args.method, args.k)
+        attempts = answer(
+            index, model, args.question, args.method, args.k, args.rounds, args.early_stop
+        )
         results = {}
         for result in attempts:
             if args.json:

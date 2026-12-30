@@ -17,9 +17,10 @@ from pathlib import Path
 from gar import model as client
 from gar import pipeline, retrieval
 from gar.cli import connect_options, make_index
+from gar.loop import DEFAULT_ROUNDS, LOOP_METHODS
+from gar.methods import METHODS, run
 from gar.metrics import score
 from gar.model import LocalModel
-from gar.pipeline import METHODS, run
 
 
 def digest(path: Path) -> str:
@@ -47,6 +48,14 @@ def configuration(args, model, index, questions):
         },
     }
 
+    if set(args.methods).intersection(LOOP_METHODS):
+        from gar import loop, methods
+
+        config["loop"] = {
+            "max_rounds": args.rounds or DEFAULT_ROUNDS,
+            "early_stop": args.early_stop,
+            "source_sha256": {m.__name__: digest(Path(m.__file__)) for m in (loop, methods)},
+        }
     if args.embed_url:
         import numpy
 
@@ -104,11 +113,20 @@ def order_for(methods: list[str], qid: str):
     return order
 
 
-def evaluate(index, model, case, methods, k):
+def evaluate(index, model, case, methods, k, *, max_rounds=None, early_stop=False):
     results = {}
     for method in order_for(methods, case["id"]):
         replay = results.get("gar") if method == "blind" else None
-        results[method] = run(index, model, case["question"], method, k, replay)
+        results[method] = run(
+            index,
+            model,
+            case["question"],
+            method,
+            k,
+            replay,
+            max_rounds=max_rounds if method in LOOP_METHODS else None,
+            early_stop=early_stop and method in LOOP_METHODS,
+        )
     return {"case": case, "runs": {key: value.trace() for key, value in results.items()}}
 
 
@@ -122,6 +140,8 @@ def main():
     parser.add_argument("--pilot", action="store_true")
     connect_options(parser)
     args = parser.parse_args()
+    if (args.rounds or args.early_stop) and not set(args.methods).intersection(LOOP_METHODS):
+        parser.error("Loop controls require at least one evidence loop")
     if (
         args.start < 0
         or args.limit < 1
@@ -135,6 +155,13 @@ def main():
     if len(cases) != args.limit or len({q["id"] for q in cases}) != args.limit:
         parser.error("Insufficient unique questions for that range")
     index = make_index(args.data / "docs.jsonl", args)
+    try:
+        collect(index, args, cases, questions)
+    finally:
+        index.db.close()
+
+
+def collect(index, args, cases, questions):
     model = LocalModel(args.url, args.model)
     config = configuration(args, model, index, questions)
     path, done = check_resume(args.out, config, cases)
@@ -145,7 +172,15 @@ def main():
     begin = time.monotonic()
     with path.open("a", encoding="utf-8") as out:
         for i, case in enumerate(cases[done:], done + 1):
-            row = evaluate(index, model, case, args.methods, args.k)
+            row = evaluate(
+                index,
+                model,
+                case,
+                args.methods,
+                args.k,
+                max_rounds=args.rounds,
+                early_stop=args.early_stop,
+            )
             scores = {key: score(value, case) for key, value in row["runs"].items()}
             print(json.dumps(row, ensure_ascii=False, separators=(",", ":")), file=out, flush=True)
             os.fsync(out.fileno())

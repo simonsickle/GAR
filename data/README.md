@@ -22,3 +22,17 @@ For the spacing check, `.venv/bin/python -m scripts.spacing` copies the
 HotpotQA corpus into `data/spacing`. It keeps only the 193 primary questions
 whose whitespace changes after cleanup. The script preserves all non-space
 characters and checks the original and edited BM25 search terms for equality.
+
+## Longer evidence chains
+
+`.venv/bin/python -m scripts.musique` prepares the [MuSiQue-Ans](https://github.com/StonyBrookNLP/musique)
+v1.0 development set by [Trivedi et al. (2022)](https://aclanthology.org/2022.tacl-1.31/)
+from a [pinned copy](https://huggingface.co/datasets/dgslibisey/MuSiQue/blob/c8f4f8c9465fb69d31a8eae894c3fd509c4ca321/musique_ans_v1.0_dev.jsonl).
+MuSiQue is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Underlying passages retain their source attribution. Here the script pools the
+passages across all 2,417 questions, deduplicates identical title and body pairs,
+assigns stable IDs and selects equal numbers of 2-, 3- and 4-hop questions.
+There are 15 pilot and 200 evaluation questions per group. Only the question
+text and the 21,100 unlabeled passages can reach inference. The decompositions,
+support flags and per-question shortlists stay outside the index. This is a
+custom retrieval test with the same normalization as the other GAR runs.

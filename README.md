@@ -4,9 +4,24 @@
 
 GAR asks a local model for three possible answers **before any search**. Each guess includes a specific subject to look up and a way to check it. GAR searches for both corroboration and contrary evidence. The model can reject all three guesses, write a different answer or abstain. Every non-empty answer must cite a passage the model actually received.
 
-[Open the offline results](results/index.html) · [Read the findings](results/REPORT.md) · [Inspect the protocol](docs/experiment.md)
+[Try iterative GAR](#iterative-gar) · [Read the original findings](results/REPORT.md) · [Inspect the original protocol](docs/experiment.md) · [Download the original offline viewer](https://raw.githubusercontent.com/simonsickle/GAR/main/results/index.html)
 
-## What helped
+## Iterative GAR
+
+Use `--method igar` to let evidence change the next search. A first pass might identify the author of a book. GAR keeps the book record, searches for the newly identified author, then reads both passages to answer a question about the author's birthplace. The reader can ask for another missing fact. It sees the question and the current sources only. The final citations include exact excerpts selected by sentence number.
+
+```sh
+.venv/bin/python -m scripts.ask --method igar --docs examples/lighthouse.jsonl \
+    "Which city is home to the restorers of the original Northglass lighthouse blueprints?"
+```
+
+Qwen4 guessed Cleveland, Chicago and Milwaukee. On pass three it answered **Rydal** and cited the whole chain. The catalogue identified accession code Amber Sail, the intake record assigned Amber Sail to Firn and Bell, and the directory placed that team in Rydal. On this [fictional example](examples/lighthouse.jsonl), RAG and one-pass GAR abstained. The original iterative RAG picked Glade, home to a training workshop. The matched retrieval-first loop also found Rydal but omitted the catalogue. This example was used for development.
+
+After [setup](#new-installation), add `--small` for the 3 GB model. Use `--rounds 1` to disable follow-up, or choose a limit up to five. The default limit is four. The first pass plans a new search and the second tries to answer. Use `--early-stop` to allow an answer from the first set of passages. Each pass can use up to `-k` documents, five by default. Repeated probes, no new passages or an unresolved question at the limit can end in an abstention.
+
+Use `--method compare-iterative` to run all six main systems or add `--json` to inspect the hypotheses, individual searches, retained sources, further requests, citations, costs and stopping decisions. See the [iterative study plan](docs/iterations.md) for the comparison with retrieval-first systems.
+
+## Original experiment
 
 With Qwen4, GAR raised exact match from **39.7% to 50.0%** on 1,500 two-document questions. On 750 fresh questions the gain was 8.9 percentage points with keyword search and 5.9 points with hybrid search. On 500 single-passage questions RAG scored 72.0% and GAR 68.8%.
 
@@ -72,7 +87,7 @@ model = LocalModel()
 index = Index(load_documents(Path("examples/fieldnotes.jsonl")))
 try:
     question = "Who is the current ground lead for Kestrel observatory?"
-    for method in ("rag", "gar"):
+    for method in ("rag", "gar", "igar"):
         result = run(index, model, question, method=method)
         print(method, result.answer or "Insufficient evidence", result.citations)
 finally:
@@ -96,6 +111,8 @@ finally:
 
 The same search is available from the CLI with `--method retrieve --json`. This returns a ranked JSON array with document IDs, titles and full text.
 
+For the loop, use `run(index, model, question, method="igar", max_rounds=4, early_stop=False)`. In addition to the ordinary result fields, `result.rounds` lists each pass, chosen evidence, next hypotheses, searches and transition. `result.stop` gives the final decision. Calling `result.trace()` returns a JSON-serializable dictionary.
+
 The core package also installs the `gar` command. The Mac launchers, benchmark scripts, examples and report belong to the project directory.
 
 ## What the methods do
@@ -107,10 +124,13 @@ The core package also installs the `gar` command. The Mac launchers, benchmark s
 | `gar` | Draft without evidence, search the question and the three pairs of probes, then verify | 2 |
 | `blind` | Same search as GAR, hide the guesses from the ordinary reader | 2 |
 | `iterative` | Search first, let the drafter read the first k passages, then run the same verification as GAR | 2 |
+| `igar` | Generate before search, select useful sources, revise the hypotheses and look for more evidence | Up to 1 + rounds |
+| `matched-rag` | Let the drafter see a question search first, then use the same loop as iterative GAR | Up to 1 + rounds |
+| `refine-rag` | Skip drafting and start the loop with the top k question matches | Up to rounds |
 
 `--method compare` runs ordinary RAG and GAR side by side. `--method retry` keeps a one-pass RAG answer if present and calls GAR on the original question only if RAG abstains. This is a practical cost-saving option. Its JSON includes every attempt, the selected method and total time.
 
-The default `-k 5` reserves two question-only matches for GAR. At `-k 10`, all five of the original top five are protected. Independent checks remove the proposed answer’s keywords to reduce confirmation bias. Lower-ranked question matches can still be displaced.
+The default `-k 5` reserves two question-only matches in GAR's opening search. At `-k 10`, all five of the original top five are protected there. Independent checks remove the proposed answer’s keywords to reduce confirmation bias. Later passes prioritize passages selected for retention and reserve at least one slot for fresh evidence.
 
 Use `--links` to expand BM25 with literal article titles found in the first three matches. This works best on a corpus with meaningful titles. Alternatively use `--embed-url http://127.0.0.1:8081/v1 --vectors .cache/vectors` for local hybrid search. That mode combines cosine and BM25 ranks and requires NumPy plus an embedding server.
 
@@ -135,7 +155,22 @@ QUESTIONS
 
 Each question needs a unique `id`, its `question`, a list of acceptable `answers`, the document IDs that support the answer in `gold`, and a `group` for separate scores. Only `docs.jsonl` is indexed. The model receives one question at a time without its labels. Inspect `scores.csv`, `summary.json` and `predictions.jsonl.gz` in the trial’s report directory. Two questions illustrate the format. Use a larger held-out set to draw conclusions.
 
-## Reproduce the study
+## Run the iterative benchmark
+
+With both models installed on Apple Silicon and port 8080 available, the following commands prepare all inputs and run the [fixed trials](docs/iterations.md). The runner starts and releases each model it loads. Complete trials take many hours. A repeated command resumes at the next unfinished question. Add `--trials hotpot` to run only the main comparison.
+
+```sh
+.venv/bin/python -m scripts.prepare
+.venv/bin/python -m scripts.musique
+.venv/bin/python -m scripts.withheld
+.venv/bin/python -m scripts.iteration_study
+.venv/bin/python -m scripts.analyze .cache/loop-runs/hotpot --data data/hotpot \
+    --out .cache/loop-analysis --full
+```
+
+For a quick local trial on unseen documents of your own, use the example above with `--methods rag gar igar`. With a compatible local server on any platform you can also run `scripts.benchmark` directly. The core library imports and runs without the study dependencies.
+
+## Reproduce the original study
 
 **Read the saved results without inference.** Open `results/index.html` in a recent browser. Each main run directory has a manifest, machine-readable scores, a CSV and compressed JSONL traces. This command checks the pairings and recalculates scores and intervals directly from the archived traces.
 

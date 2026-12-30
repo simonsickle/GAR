@@ -12,9 +12,11 @@ from collections import defaultdict
 from pathlib import Path
 
 from gar.links import LinkedIndex
+from gar.loop import LOOP_METHODS
 from gar.metrics import aggregate, paired, score
 from gar.retrieval import Draft, Index, Search, load_documents
 from scripts.benchmark import digest
+from scripts.loop_audit import loop_counts, verify_loop
 
 COMPARISONS = ("em", "f1", "all_retrieved", "grounded_em")
 LABELS = {
@@ -23,6 +25,9 @@ LABELS = {
     "gar": "GAR",
     "blind": "Blind reader",
     "iterative": "Iterative RAG",
+    "igar": "Iterative GAR",
+    "matched-rag": "Matched RAG",
+    "refine-rag": "RAG with follow-up",
 }
 
 
@@ -48,6 +53,19 @@ def load(directory: Path, *, partial: bool = False):
         raise ValueError("Missing, incomplete, or duplicated pairs")
     if not partial and len(rows) != config["n"]:
         raise ValueError(f"Run incomplete: {len(rows)}/{config['n']}")
+    for method in set(config["methods"]).intersection(LOOP_METHODS):
+        budget = config.get("loop", {}).get("max_rounds")
+        early = config.get("loop", {}).get("early_stop")
+        if (
+            not budget
+            or type(early) is not bool
+            or any(
+                row["runs"][method].get("max_rounds") != budget
+                or row["runs"][method].get("early_stop") is not early
+                for row in rows
+            )
+        ):
+            raise ValueError("Loop settings differ from the manifest")
     return metadata, rows
 
 
@@ -73,6 +91,11 @@ def verify(row, k: int, index: Index | None = None, *, repeat_search=False):
             raise ValueError("Citation mismatch")
         if any(not set(v["sources"]) <= set(hits) for v in trace["verdicts"]):
             raise ValueError("Invalid verdict citations")
+        if name in LOOP_METHODS:
+            verify_loop(case, trace, k, index, repeat_search=repeat_search)
+            if "rag" in runs and trace["searches"][0]["hits"][:k] != runs["rag"]["retrieved"]:
+                raise ValueError("Different question results in loop")
+            continue
         should_draft = name in {"gar", "iterative", "blind"}
         should_verify = name in {"gar", "iterative"}
         expected_stages = ["draft"] if should_draft else []
@@ -152,27 +175,36 @@ def summarize(rows, methods, draws=5000):
         return {name: aggregate([pair[name] for pair in items]) for name in methods}
 
     removed = all(not row["case"]["answers"] for row in rows)
-    comparisons = {}
-    if "gar" in methods:
+
+    def compare(treatment):
+        comparisons = {}
         for control in methods:
-            if control == "gar":
+            if control == treatment:
                 continue
             comparison = {}
             for metric in ("abstain",) if removed else COMPARISONS:
                 present = [o for o in observations if metric in o[control]]
                 if present:
                     comparison[metric] = paired(
-                        [o["gar"][metric] for o in present],
+                        [o[treatment][metric] for o in present],
                         [o[control][metric] for o in present],
                         draws,
                     )
             comparisons[control] = comparison
+        return comparisons
+
+    extra = {}
+    if set(LOOP_METHODS).intersection(methods):
+        extra["loops"] = loop_counts(rows, methods)
+    if "igar" in methods:
+        extra["igar_minus"] = compare("igar")
     return {
+        **extra,
         "outcome": "abstention" if removed else "exact answer",
         "scores": totals(observations),
         "groups": {key: totals(items) for key, items in sorted(per_group.items())},
         "retrieval_changes": {key: totals(items) for key, items in sorted(movement.items())},
-        "gar_minus": comparisons,
+        "gar_minus": compare("gar") if "gar" in methods else {},
         "controls_minus_rag": {
             m: paired(
                 [x[m]["em"] for x in observations], [x["rag"]["em"] for x in observations], draws
@@ -247,13 +279,15 @@ def export(directory: Path, out: Path, *, data: Path | None = None, full=False, 
             raise ValueError("Unexpected question order or changed labels")
         cls = LinkedIndex if "links" in config else Index
         index = cls(load_documents(data / "docs.jsonl"))
-    for row in rows:
-        verify(row, config["k"], index, repeat_search=full)
-    report = summarize(rows, config["methods"], draws)
-    if index and "gar" in config["methods"] and report["outcome"] == "exact answer":
-        report["retrieval_ablation"] = probe_replay(rows, index, config["k"])
-    if index:
-        index.db.close()
+    try:
+        for row in rows:
+            verify(row, config["k"], index, repeat_search=full)
+        report = summarize(rows, config["methods"], draws)
+        if index and "gar" in config["methods"] and report["outcome"] == "exact answer":
+            report["retrieval_ablation"] = probe_replay(rows, index, config["k"])
+    finally:
+        if index:
+            index.db.close()
     out.mkdir(parents=True, exist_ok=True)
     report["trace_sha256"] = write_archive(out, rows)
     for filename, obj in (("summary", report), ("manifest", metadata)):
