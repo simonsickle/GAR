@@ -1,0 +1,15 @@
+{
+  "dataset": "hotpot",
+  "model": "Qwen4-35B-A3B-Q4_K_M",
+  "seed": 42,
+  "docs_sha256": "48bfa86a9299ac6231015020fd79761a79a20ce0b9f8d48af7ee01192c79e065",
+  "inputs_sha256": "9f6ec36ed7a5ff3560a35f9dfff83f0dfe7644c1c82683047a463f38d0389649",
+  "verifier_sha256": "3737981fcbf92fe4e3018ab16ec2d4f345ac02a42cab3f3f11a38e8fc937507b",
+  "n": 1500,
+  "order": [
+    "status",
+    "answer",
+    "citations",
+    "verdicts"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "model": "Qwen4-35B-A3B-Q4_K_M",
+  "seed": 42,
+  "n": 80,
+  "docs_sha256": "74c65b04e6ad1be2e257b3776df00bda2ea06336f106b3ccaf9a923376834b6b",
+  "questions_sha256": "f8b970df059487f2d6273f9eb55d9754642788faae46c7875b8ed604f7748ca4"
+}

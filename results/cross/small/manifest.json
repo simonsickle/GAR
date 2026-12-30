@@ -1,0 +1,17 @@
+{
+  "configuration": {
+    "dataset": "hotpot",
+    "docs_sha256": "48bfa86a9299ac6231015020fd79761a79a20ce0b9f8d48af7ee01192c79e065",
+    "inputs_sha256": "74ff0faadad8319a2e8db18b6a79a57ef7ace0c95d9f28d25bcbacb259794a13",
+    "k": 5,
+    "methods": [
+      "question",
+      "qwen4",
+      "small"
+    ],
+    "model": "Qwen3.5-4B-Q4_K_M",
+    "n": 750,
+    "seed": 42
+  },
+  "started": "2026-12-30T16:32:02.178922+00:00"
+}

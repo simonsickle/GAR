@@ -1,0 +1,105 @@
+{
+  "n": 1500,
+  "bootstrap_draws": 5000,
+  "verdicts_first": {
+    "em": 0.5,
+    "grounded_em": 0.394,
+    "verdict_conflict": 0.08333333333333333,
+    "abstain": 0.238,
+    "verdicts": {
+      "supported": {
+        "n": 1393,
+        "matches_reference": 536,
+        "matches_answer": 709
+      },
+      "contradicted": {
+        "n": 1590,
+        "matches_reference": 103,
+        "matches_answer": 136
+      },
+      "unknown": {
+        "n": 1517,
+        "matches_reference": 124,
+        "matches_answer": 92
+      }
+    },
+    "reader_seconds": 1.9359523347917322,
+    "reader_output_tokens": 101.97066666666667
+  },
+  "answer_first": {
+    "em": 0.522,
+    "grounded_em": 0.406,
+    "verdict_conflict": 0.08666666666666667,
+    "abstain": 0.19066666666666668,
+    "verdicts": {
+      "supported": {
+        "n": 1317,
+        "matches_reference": 583,
+        "matches_answer": 771
+      },
+      "contradicted": {
+        "n": 1807,
+        "matches_reference": 102,
+        "matches_answer": 141
+      },
+      "unknown": {
+        "n": 1376,
+        "matches_reference": 78,
+        "matches_answer": 59
+      }
+    },
+    "reader_seconds": 1.7841266732325312,
+    "reader_output_tokens": 94.55066666666667
+  },
+  "answer_first_minus_original": {
+    "em": {
+      "n": 1500,
+      "difference": 0.022,
+      "wins": 56,
+      "losses": 23,
+      "ties": 1421,
+      "ci95": [
+        0.01,
+        0.034
+      ],
+      "p_exact": 0.00026363677646526896
+    },
+    "grounded_em": {
+      "n": 1500,
+      "difference": 0.012,
+      "wins": 43,
+      "losses": 25,
+      "ties": 1432,
+      "ci95": [
+        0.0013333333333333333,
+        0.02266666666666667
+      ],
+      "p_exact": 0.038460053348927506
+    },
+    "verdict_conflict": {
+      "n": 1500,
+      "difference": 0.0033333333333333335,
+      "wins": 50,
+      "losses": 45,
+      "ties": 1405,
+      "ci95": [
+        -0.009333333333333334,
+        0.016
+      ],
+      "p_exact": 0.6817425059181855
+    },
+    "abstain": {
+      "n": 1500,
+      "difference": -0.04733333333333333,
+      "wins": 19,
+      "losses": 90,
+      "ties": 1391,
+      "ci95": [
+        -0.06133333333333333,
+        -0.034
+      ],
+      "p_exact": 3.0984729664322627e-12
+    }
+  },
+  "trace_sha256": "5dbbab2c9b19e592c166a41e6b1ebe281ad33649ff32617cea0148fd09519acf"
+}

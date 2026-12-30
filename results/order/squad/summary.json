@@ -1,0 +1,105 @@
+{
+  "n": 500,
+  "bootstrap_draws": 5000,
+  "verdicts_first": {
+    "em": 0.688,
+    "grounded_em": 0.598,
+    "verdict_conflict": 0.022,
+    "abstain": 0.102,
+    "verdicts": {
+      "supported": {
+        "n": 439,
+        "matches_reference": 122,
+        "matches_answer": 128
+      },
+      "contradicted": {
+        "n": 410,
+        "matches_reference": 9,
+        "matches_answer": 11
+      },
+      "unknown": {
+        "n": 651,
+        "matches_reference": 14,
+        "matches_answer": 12
+      }
+    },
+    "reader_seconds": 2.0061673117771277,
+    "reader_output_tokens": 101.724
+  },
+  "answer_first": {
+    "em": 0.686,
+    "grounded_em": 0.59,
+    "verdict_conflict": 0.024,
+    "abstain": 0.088,
+    "verdicts": {
+      "supported": {
+        "n": 435,
+        "matches_reference": 121,
+        "matches_answer": 123
+      },
+      "contradicted": {
+        "n": 510,
+        "matches_reference": 13,
+        "matches_answer": 12
+      },
+      "unknown": {
+        "n": 555,
+        "matches_reference": 11,
+        "matches_answer": 7
+      }
+    },
+    "reader_seconds": 1.9248849968956783,
+    "reader_output_tokens": 91.882
+  },
+  "answer_first_minus_original": {
+    "em": {
+      "n": 500,
+      "difference": -0.002,
+      "wins": 15,
+      "losses": 16,
+      "ties": 469,
+      "ci95": [
+        -0.024,
+        0.02
+      ],
+      "p_exact": 1.0
+    },
+    "grounded_em": {
+      "n": 500,
+      "difference": -0.008,
+      "wins": 14,
+      "losses": 18,
+      "ties": 468,
+      "ci95": [
+        -0.03,
+        0.014
+      ],
+      "p_exact": 0.5966148958541453
+    },
+    "verdict_conflict": {
+      "n": 500,
+      "difference": 0.002,
+      "wins": 6,
+      "losses": 5,
+      "ties": 489,
+      "ci95": [
+        -0.01,
+        0.016
+      ],
+      "p_exact": 1.0
+    },
+    "abstain": {
+      "n": 500,
+      "difference": -0.014,
+      "wins": 1,
+      "losses": 8,
+      "ties": 491,
+      "ci95": [
+        -0.026,
+        -0.002
+      ],
+      "p_exact": 0.0390625
+    }
+  },
+  "trace_sha256": "b53a14486ac2ede5a099517923124a1af8704d5086f217f1b060970a5df2a7e4"
+}

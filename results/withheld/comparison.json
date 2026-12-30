@@ -1,0 +1,66 @@
+{
+  "n": 229,
+  "removed": 218,
+  "methods": {
+    "rag": {
+      "answered_before": 213,
+      "answered_after": 32,
+      "abstained_after": 197,
+      "abstention_rate": 0.8602620087336245,
+      "original_exact_before": 156,
+      "original_exact_after": 0,
+      "started_answering": 1,
+      "stopped_answering": 182
+    },
+    "gar": {
+      "answered_before": 204,
+      "answered_after": 27,
+      "abstained_after": 202,
+      "abstention_rate": 0.8820960698689956,
+      "original_exact_before": 149,
+      "original_exact_after": 0,
+      "started_answering": 0,
+      "stopped_answering": 177
+    },
+    "iterative": {
+      "answered_before": 216,
+      "answered_after": 36,
+      "abstained_after": 193,
+      "abstention_rate": 0.8427947598253275,
+      "original_exact_before": 152,
+      "original_exact_after": 0,
+      "started_answering": 0,
+      "stopped_answering": 180
+    },
+    "blind": {
+      "answered_before": 215,
+      "answered_after": 39,
+      "abstained_after": 190,
+      "abstention_rate": 0.8296943231441049,
+      "original_exact_before": 158,
+      "original_exact_after": 0,
+      "started_answering": 1,
+      "stopped_answering": 177
+    },
+    "wide": {
+      "answered_before": 220,
+      "answered_after": 39,
+      "abstained_after": 190,
+      "abstention_rate": 0.8296943231441049,
+      "original_exact_before": 163,
+      "original_exact_after": 0,
+      "started_answering": 0,
+      "stopped_answering": 181
+    },
+    "retry": {
+      "answered_before": 216,
+      "answered_after": 40,
+      "abstained_after": 189,
+      "abstention_rate": 0.8253275109170306,
+      "original_exact_before": 159,
+      "original_exact_after": 0,
+      "started_answering": 1,
+      "stopped_answering": 177
+    }
+  }
+}

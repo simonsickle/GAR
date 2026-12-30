@@ -1,0 +1,80 @@
+{
+  "bootstrap_draws": 5000,
+  "changed_drafts": 189,
+  "edited": 193,
+  "full_sample": 1500,
+  "full_sample_gar_minus_rag": {
+    "ci95": [
+      0.08333333333333333,
+      0.12733333333333333
+    ],
+    "difference": 0.10533333333333333,
+    "losses": 63,
+    "n": 1500,
+    "p_exact": 9.560348903079135e-22,
+    "ties": 1216,
+    "wins": 221
+  },
+  "methods": {
+    "blind": {
+      "changed_answer": 28,
+      "changed_rankings": 134,
+      "changed_sets": 113,
+      "cleaned_exact": 96,
+      "cleaned_minus_original": {
+        "ci95": [
+          -0.03626943005181347,
+          0.046632124352331605
+        ],
+        "difference": 0.0051813471502590676,
+        "losses": 9,
+        "n": 193,
+        "p_exact": 1.0,
+        "ties": 174,
+        "wins": 10
+      },
+      "full_sample_exact": 766,
+      "original_exact": 95
+    },
+    "gar": {
+      "changed_answer": 32,
+      "changed_rankings": 134,
+      "changed_sets": 113,
+      "cleaned_exact": 92,
+      "cleaned_minus_original": {
+        "ci95": [
+          -0.04145077720207254,
+          0.04145077720207254
+        ],
+        "difference": 0.0,
+        "losses": 9,
+        "n": 193,
+        "p_exact": 1.0,
+        "ties": 175,
+        "wins": 9
+      },
+      "full_sample_exact": 750,
+      "original_exact": 92
+    },
+    "rag": {
+      "changed_answer": 17,
+      "changed_rankings": 0,
+      "changed_sets": 0,
+      "cleaned_exact": 61,
+      "cleaned_minus_original": {
+        "ci95": [
+          -0.04145077720207254,
+          -0.0051813471502590676
+        ],
+        "difference": -0.02072538860103627,
+        "losses": 4,
+        "n": 193,
+        "p_exact": 0.125,
+        "ties": 189,
+        "wins": 0
+      },
+      "full_sample_exact": 592,
+      "original_exact": 65
+    }
+  }
+}

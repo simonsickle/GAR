@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gar-local"
+version = "0.1.0"
+description = "Generate, retrieve, and verify candidate answers against a local corpus"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+gar = "gar.cli:main"
+
+[project.optional-dependencies]
+datasets = ["duckdb>=1.4,<3"]
+hybrid = ["numpy>=1.26,<3"]
+dev = ["ruff>=0.12"]
+
+[tool.setuptools]
+packages = ["gar"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

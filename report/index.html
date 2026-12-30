@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>GAR · Generate before retrieving</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main>
+  <header class="mast">
+    <div class="brand"><svg width="40" height="32" viewBox="0 0 40 32" fill="none" aria-hidden="true">
+      <path d="M3 8h32m-8-6 8 6-8 6M37 24H5m8-6-8 6 8 6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    </svg>GAR</div>
+    <span class="machine" id="machine">Local experiment</span>
+  </header>
+  <p id="loading" role="status">Reading the saved experiment…</p>
+  <div id="app" hidden>
+    <div class="intro">
+      <h1>What if the model<br>guesses first?</h1>
+      <p>RAG searches using the question, then answers. GAR drafts three possible answers, searches for evidence that could confirm or overturn them, then revises. Both can abstain.</p>
+    </div>
+    <nav aria-label="Experiment" id="experiments"></nav>
+    <label class="mobile-experiment" for="experiment-select">Experiment
+      <select id="experiment-select"></select>
+    </label>
+    <section id="regular">
+      <div class="leadline">
+        <div><h2 id="dataset"></h2><p class="sub" id="scope"></p></div>
+        <label class="inline">Compare GAR with <select id="control"></select></label>
+      </div>
+      <div class="lead" aria-live="polite" id="headline"></div>
+      <div class="tablewrap"><table id="board"></table></div>
+      <p class="sub" id="cost"></p>
+      <details id="changes"><summary>When did finding more sources help?</summary><div id="breakdown"></div></details>
+      <details id="policy"><summary>What if GAR only retries unanswered questions?</summary><div class="sub" id="policyText"></div></details>
+      <details id="order" hidden><summary>Does writing the answer before the verdicts help?</summary><div id="orderTable"></div></details>
+      <details id="spacing" hidden><summary>What changes when we clean up spaces?</summary><div id="spacingTable"></div></details>
+      <details id="cross"><summary>Compare all experiments against one-pass RAG</summary><div id="crossTable"></div></details>
+      <details id="notes"><summary>How to read these numbers</summary><div id="method"></div></details>
+      <section class="inspector">
+        <h2>Inside the answers</h2>
+        <p class="sub" id="pairintro"></p>
+        <div id="choices" class="choose" aria-label="Filter by outcome"></div>
+        <div class="browse">
+          <input id="search" type="search" placeholder="Search questions or reference answers" aria-label="Search questions or reference answers">
+          <div class="pager"><button type="button" data-step="-1" aria-label="Previous question">←</button><span id="position"></span><button type="button" data-step="1" aria-label="Next question">→</button></div>
+        </div>
+        <article id="example" aria-live="polite"></article>
+      </section>
+    </section>
+    <section id="stress" hidden>
+      <h2>Does the reader follow a changed fact?</h2>
+      <p class="sub">Each question has one source and a single year. We give both readers that source directly, then change or hide the year. The edited dates are fictional. This isolates the reader from retrieval.</p>
+      <div id="stressSummary"></div>
+      <div class="browse">
+        <h3>Inspect a date change</h3>
+        <div class="pager"><button type="button" data-step="-1" aria-label="Previous date example">←</button><span id="probePosition"></span><button type="button" data-step="1" aria-label="Next date example">→</button></div>
+      </div>
+      <article id="probe" aria-live="polite"></article>
+    </section>
+    <footer>
+      <p>Local inference with <a href="https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF">Qwen4</a>, <a href="https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF">Qwen3.5-4B</a> and llama.cpp. All results and passages on this page are saved locally.</p>
+      <p>Questions and adapted Wikipedia passages from <a href="https://hotpotqa.github.io/">HotpotQA</a> by Yang et al. and <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD</a> by Rajpurkar et al. Dataset-derived material is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+    </footer>
+  </div>
+</main>
+<script id="packed" type="application/octet-stream">__COMPRESSED__</script>
+<script>/*CODE*/</script>
+</body>
+</html>

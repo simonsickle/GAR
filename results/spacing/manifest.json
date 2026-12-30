@@ -1,0 +1,28 @@
+{
+  "configuration": {
+    "dataset": "spacing",
+    "docs": 66581,
+    "docs_sha256": "48bfa86a9299ac6231015020fd79761a79a20ce0b9f8d48af7ee01192c79e065",
+    "inference_source_sha256": {
+      "gar.model": "522e00ca52bb9af5f9d23db72b8963068bd450229f69d1c31a06723ae6690570",
+      "gar.pipeline": "4d76c8febe0f4a6b906286227130684f031a01b3a2d593453c12bd5ce65aadd4",
+      "gar.retrieval": "d5a108f1b05c001829598bb423ee8a846acb94ae000ff51b6f7b24bac7b6b86e"
+    },
+    "k": 5,
+    "machine": "arm64",
+    "methods": [
+      "rag",
+      "gar",
+      "blind"
+    ],
+    "model": "Qwen4-35B-A3B-Q4_K_M",
+    "n": 193,
+    "python": "3.15.3",
+    "questions_sha256": "e81e3e342de4298f35173d51c249dc6041b83157ee6645917b5d0065f2ff4458",
+    "seed": 42,
+    "sqlite": "3.55.0",
+    "start": 0,
+    "system": "Darwin"
+  },
+  "started": "2026-12-30T19:49:58.923208+00:00"
+}

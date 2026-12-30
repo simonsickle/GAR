@@ -1,0 +1,30 @@
+{
+  "configuration": {
+    "dataset": "squad",
+    "docs": 2067,
+    "docs_sha256": "74c65b04e6ad1be2e257b3776df00bda2ea06336f106b3ccaf9a923376834b6b",
+    "inference_source_sha256": {
+      "gar.model": "522e00ca52bb9af5f9d23db72b8963068bd450229f69d1c31a06723ae6690570",
+      "gar.pipeline": "4d76c8febe0f4a6b906286227130684f031a01b3a2d593453c12bd5ce65aadd4",
+      "gar.retrieval": "d5a108f1b05c001829598bb423ee8a846acb94ae000ff51b6f7b24bac7b6b86e"
+    },
+    "k": 5,
+    "machine": "arm64",
+    "methods": [
+      "rag",
+      "gar",
+      "iterative",
+      "blind",
+      "wide"
+    ],
+    "model": "Qwen3.5-4B-Q4_K_M",
+    "n": 500,
+    "python": "3.15.3",
+    "questions_sha256": "f8b970df059487f2d6273f9eb55d9754642788faae46c7875b8ed604f7748ca4",
+    "seed": 42,
+    "sqlite": "3.55.0",
+    "start": 0,
+    "system": "Darwin"
+  },
+  "started": "2026-12-30T15:27:33.798223+00:00"
+}

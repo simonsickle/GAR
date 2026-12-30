@@ -1,0 +1,24 @@
+# Evaluation inputs
+
+Run `.venv/bin/python -m scripts.prepare` to materialize the data here. The model never receives a questions file. The benchmark runner passes one question string at a time into the answering pipeline, then joins the saved trace to reference answers and document identifiers for scoring.
+
+| Directory | Input | Retrieval unit |
+|---|---|---|
+| hotpot | [Yang et al., HotpotQA](https://hotpotqa.github.io/), distractor validation via [Hugging Face](https://huggingface.co/datasets/hotpotqa/hotpot_qa) | One pooled paragraph per article title |
+| squad | [Rajpurkar et al., SQuAD 1.1](https://rajpurkar.github.io/SQuAD-explorer/) validation via [Hugging Face](https://huggingface.co/datasets/rajpurkar/squad) | One pooled paragraph per distinct context |
+
+Each directory has `docs.jsonl` for retrieval, `pilot.jsonl` for development and `questions.jsonl` for evaluation. Store your own collection elsewhere or point `--docs` directly at its document file. Never point the retriever at a directory containing labels.
+
+The preparation script pins source revisions and verifies the two Parquet files by SHA-256. It joins sentence fragments, deduplicates passages and partitions questions with a fixed seed. The article-level evaluation for HotpotQA treats the set of supporting titles as the reference. It does not score sentence indices.
+
+Dataset material, including passages of Wikipedia text, questions, references and adaptations, retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The intervention alters or masks dates only in memory for an explicitly labeled stress test. Its changed dates are fictional.
+
+For the missing-source test, `.venv/bin/python -m scripts.withheld` builds
+`data/withheld` from the original SQuAD data. It removes 218 paragraphs and
+retains 229 questions with empty answer and source lists. This separate stress
+test scores abstention. It does not replace the original SQuAD data.
+
+For the spacing check, `.venv/bin/python -m scripts.spacing` copies the
+HotpotQA corpus into `data/spacing`. It keeps only the 193 primary questions
+whose whitespace changes after cleanup. The script preserves all non-space
+characters and checks the original and edited BM25 search terms for equality.

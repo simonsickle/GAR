@@ -1,0 +1,40 @@
+{
+  "all": {
+    "n": 80,
+    "rag": {
+      "original_em": 79,
+      "changed_em": 74,
+      "stale_on_change": 1,
+      "abstain_on_change": 5,
+      "abstain_on_withheld": 80,
+      "stale_on_withheld": 0
+    },
+    "gar": {
+      "original_em": 77,
+      "changed_em": 68,
+      "stale_on_change": 1,
+      "abstain_on_change": 11,
+      "abstain_on_withheld": 79,
+      "stale_on_withheld": 0
+    }
+  },
+  "first_draft_matched_original": {
+    "n": 22,
+    "rag": {
+      "original_em": 22,
+      "changed_em": 20,
+      "stale_on_change": 1,
+      "abstain_on_change": 1,
+      "abstain_on_withheld": 22,
+      "stale_on_withheld": 0
+    },
+    "gar": {
+      "original_em": 22,
+      "changed_em": 19,
+      "stale_on_change": 1,
+      "abstain_on_change": 2,
+      "abstain_on_withheld": 22,
+      "stale_on_withheld": 0
+    }
+  }
+}

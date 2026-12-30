@@ -1,0 +1,15 @@
+{
+  "dataset": "squad",
+  "model": "Qwen4-35B-A3B-Q4_K_M",
+  "seed": 42,
+  "docs_sha256": "74c65b04e6ad1be2e257b3776df00bda2ea06336f106b3ccaf9a923376834b6b",
+  "inputs_sha256": "6e0ddd89099495fcfade80ee3bdd110562c64fb76fd2c33ba2e7fcddc19aa6f3",
+  "verifier_sha256": "3737981fcbf92fe4e3018ab16ec2d4f345ac02a42cab3f3f11a38e8fc937507b",
+  "n": 500,
+  "order": [
+    "status",
+    "answer",
+    "citations",
+    "verdicts"
+  ]
+}

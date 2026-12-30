@@ -1,0 +1,5 @@
+results/index.html linguist-generated=true
+results/**/*.json linguist-generated=true
+results/**/*.jsonl linguist-generated=true
+results/**/*.csv linguist-generated=true
+*.jsonl.gz binary

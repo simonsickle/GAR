@@ -1,0 +1,4 @@
+# The checkpointed Mac run used Python 3.15.3. Answering with BM25 needs none of these.
+duckdb==2.0.1
+numpy==2.6.0
+ruff==0.17.8
