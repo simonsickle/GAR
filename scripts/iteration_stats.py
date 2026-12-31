@@ -139,7 +139,7 @@ def diagnostics(rows, titles, draws=5000):
             "seconds": sum(s["seconds"] for s in measured[method]),
         }
     results = {"depth": loops, "usage": costs}
-    if missing:
+    if missing or "igar" not in methods:
         return results
     groups = clusters([r["case"] for r in rows], titles)
     results["clustered_em"] = {
@@ -168,6 +168,21 @@ def diagnostics(rows, titles, draws=5000):
         if method in methods and control in methods
     }
     return results
+
+
+def compare_control(original, control, draws=5000):
+    """Measure the effect of drafting against a separately timed question-first run."""
+    for left, right in pair_rows(original, control):
+        if set(right["runs"]) != {"refine-rag"} or "refine-rag" in left["runs"]:
+            raise ValueError("Unexpected follow-up methods")
+        a, b = left["runs"]["igar"], right["runs"]["refine-rag"]
+        if a["searches"][0] != b["searches"][0]:
+            raise ValueError("Question search differs in follow-up control")
+    igar = metrics(original, "igar")
+    baseline = metrics(control, "refine-rag")
+    if not original[0]["case"]["answers"]:
+        return compare(igar, baseline, draws, ("abstain",))
+    return compare(igar, baseline, draws)
 
 
 def attribution(primary, early, draws=5000):

@@ -20,6 +20,27 @@ slot      release: id 0 | task {task} | stop processing: n_tokens = 405, truncat
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_one_supplemental_model(self):
+        from scripts.iteration_study import control_trials
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(ValueError, "No trials"):
+                check(root, trials=control_trials(root))
+            (root / "small").mkdir()
+            row = {
+                "case": {"id": "id"},
+                "runs": {"refine-rag": {"calls": [{"input_tokens": 397, "output_tokens": 9}]}},
+            }
+            (root / "small/predictions.jsonl").write_text(json.dumps(row) + "\n")
+            path = root / "server.log"
+            path.write_text(log())
+            trials = control_trials(root)
+            with self.assertRaisesRegex(ValueError, "one log"):
+                collect(root, {DEFAULT: path}, trials=trials)
+            collect(root, {SMALL: path}, trials=trials)
+            self.assertEqual(check(root, trials=trials)["verified"]["small"]["calls"], 1)
+
     def test_complete_log(self):
         rows = list(parse_log((log() + log(500)).splitlines()))
         self.assertEqual(len(rows), 2)

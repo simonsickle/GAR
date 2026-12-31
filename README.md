@@ -189,6 +189,8 @@ GAR_PORT=18194 .venv/bin/python -m scripts.iteration_study --out .cache/measured
 
 Use `--raw .cache/measured` when building that report. The optional log importer checks one uninterrupted run per server. The ordinary benchmark and report also work with resumed checkpoints.
 
+The separate [follow-up on the opening guesses](docs/draft-control.md) runs the same loop without drafting on the other cohorts. Pass `--controls` to `scripts.iteration_study` to add these calls. Their results go under `controls/` and the report includes them automatically.
+
 ## Reproduce the original study
 
 **Read the saved results without inference.** Open `results/index.html` in a recent browser. Each main run directory has a manifest, machine-readable scores, a CSV and compressed JSONL traces. This command checks the pairings and recalculates scores and intervals directly from the archived traces.

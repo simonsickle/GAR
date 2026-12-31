@@ -17,6 +17,7 @@ from scripts.analyze import export, load
 from scripts.benchmark import configuration, evaluate
 from scripts.iteration_chart import chart
 from scripts.iteration_results import (
+    add_controls,
     audit_prefixes,
     check_configuration,
     check_disjoint,
@@ -25,7 +26,7 @@ from scripts.iteration_results import (
     write_json,
 )
 from scripts.iteration_stats import attribution, diagnostics
-from scripts.iteration_study import TRIALS
+from scripts.iteration_study import CONTROLS, TRIALS
 from scripts.iteration_viewer import brief, make_experiment, render, verified
 from tests.test_loop import Chain, hypothesis, response
 
@@ -68,8 +69,10 @@ class ResultTests(unittest.TestCase):
         )
         (self.dataset / "questions.jsonl").write_text(json.dumps(self.case) + "\n")
 
-    def generate(self, name):
-        trial = TRIALS[name]
+    def generate(self, name, control=False):
+        trial = (CONTROLS if control else TRIALS)[name]
+        if control:
+            name = f"controls/{name}"
         args = SimpleNamespace(
             data=self.dataset,
             start=0,
@@ -118,6 +121,32 @@ class ResultTests(unittest.TestCase):
                 check_configuration("hotpot", {**cfg, key: wrong})
         with self.assertRaises(ValueError):
             check_population("hotpot", rows)
+
+    def test_separate_control_export_and_viewer(self):
+        self.generate("small")
+        cfg, _, _ = self.generate("small", control=True)
+        check_configuration("small", dict(cfg, n=750, start=2250, docs=66581), control=True)
+        raw, out = self.root / "raw", self.root / "export"
+        with (
+            patch("scripts.iteration_results.check_configuration"),
+            patch("scripts.iteration_results.DATA", self.root / "data"),
+            patch("scripts.iteration_viewer.DATA", self.root / "data"),
+            patch("scripts.iteration_results.DRAWS", 20),
+            patch("builtins.print"),
+        ):
+            extra = add_controls(raw, out, full=True)
+            self.assertEqual(extra["igar_minus_refine"]["small"]["em"]["ties"], 1)
+            payload = make_experiment(out, "small", {"controls": extra}, defaultdict(set))
+            self.assertTrue(payload["supplemental"])
+            self.assertIn("refine-rag", payload["cases"][0]["runs"])
+            self.assertIn("refine-rag", payload["groups"]["chain"])
+            self.assertNotIn("refine-rag", load(out / "small")[1][0]["runs"])
+            check = raw / "controls/small/manifest.json"
+            write_json(check, {"configuration": dict(cfg, seed=123)})
+            with self.assertRaisesRegex(ValueError, "Settings differ"):
+                add_controls(raw, out)
+            with self.assertRaisesRegex(ValueError, "Stale"):
+                add_controls(self.root / "unexpected", out)
 
     def test_normalized_overlap_and_label_checks(self):
         check_disjoint("demo", [self.case], [])

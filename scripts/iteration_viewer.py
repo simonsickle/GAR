@@ -113,6 +113,19 @@ def make_experiment(root, name, analysis, needed):
         comparisons = {
             k: {"abstain": v} for k, v in analysis["missing_source"]["igar_minus"].items()
         }
+    supplemental = analysis.get("controls", {}).get("igar_minus_refine", {})
+    extra_rows = None
+    if name in supplemental:
+        other_config, extra_rows, extra = verified(root / "controls", name)
+        if other_config != dict(config, methods=["refine-rag"]) or len(rows) != len(extra_rows):
+            raise ValueError("Wrong settings for RAG with follow-up")
+        extra_score = extra["scores"]["refine-rag"]
+        if removed:
+            extra_score["blank"] = sum(not r["runs"]["refine-rag"]["answer"] for r in extra_rows)
+        scores["refine-rag"] = extra_score
+        comparisons["refine-rag"] = supplemental[name]
+        for group, values in summary["groups"].items():
+            values["refine-rag"] = extra["groups"][group]["refine-rag"]
     cases = []
     dataset = config["dataset"]
     for i, row in enumerate(rows):
@@ -120,6 +133,10 @@ def make_experiment(root, name, analysis, needed):
         needed[dataset].update(question["gold"])
         runs = dict(row["runs"])
         case = dict(question)
+        if extra_rows:
+            if extra_rows[i]["case"] != question:
+                raise ValueError("Unpaired follow-up control")
+            runs.update(extra_rows[i]["runs"])
         if alt is not None:
             other = alt[i]
             if other["case"] != question:
@@ -140,6 +157,7 @@ def make_experiment(root, name, analysis, needed):
         "model": config["model"],
         "docs": config["docs"],
         "n": len(cases),
+        "supplemental": name in supplemental,
         "keys": [k for k in (*ORDER, "once", "early") if k in scores],
         "scores": scores,
         "comparisons": comparisons,

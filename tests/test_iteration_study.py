@@ -1,11 +1,18 @@
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.iteration_study import TRIALS, run_trial
+from scripts.iteration_study import CONTROLS, TRIALS, run_trial
 
 
 class TrialTests(unittest.TestCase):
+    def test_supplementary_trials_preserve_settings_and_do_not_repeat(self):
+        self.assertEqual(set(CONTROLS), {"musique", "small", "squad", "withheld"})
+        for name, control in CONTROLS.items():
+            self.assertNotIn("refine-rag", TRIALS[name].methods)
+            self.assertEqual(replace(TRIALS[name], methods=("refine-rag",)), control)
+
     def test_same_primary_cases_and_distinct_controls(self):
         primary = TRIALS["hotpot"]
         early = TRIALS["early"]
@@ -102,3 +109,16 @@ class DiagnosticTests(unittest.TestCase):
         after[0]["runs"]["igar"]["searches"][0]["hits"] = []
         with self.assertRaises(ValueError):
             withheld(after, before, 50)
+
+    def test_controls_require_matching_inputs(self):
+        from scripts.iteration_stats import compare_control
+
+        for case, metric in [(self.case, "em"), (dict(self.case, gold=[], answers=[]), "abstain")]:
+            base = self.rows(case, ("igar",))
+            other = self.rows(case, ("refine-rag",))
+            self.assertEqual(compare_control(base, other, 15)[metric]["ties"], 1)
+            with self.assertRaisesRegex(ValueError, "methods"):
+                compare_control(base, base, 15)
+            other[0]["runs"]["refine-rag"]["searches"][0]["hits"] = []
+            with self.assertRaisesRegex(ValueError, "Question search"):
+                compare_control(base, other, 15)

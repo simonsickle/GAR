@@ -13,7 +13,7 @@ from pathlib import Path
 from scripts.analyze import read_rows
 from scripts.ask import DEFAULT, SMALL
 from scripts.benchmark import digest
-from scripts.iteration_study import TRIALS
+from scripts.iteration_study import TRIALS, control_trials
 
 FILE = "timings.jsonl.gz"
 EVAL = re.compile(r"task (\d+) \|\s+(prompt eval|eval) time\s*=\s*([\d.]+) ms /\s*(\d+) tokens")
@@ -63,8 +63,11 @@ def validate(event, name, number, expected):
         raise ValueError(f"Server usage differs at {name} call {number} ({qid}/{method})")
 
 
-def collect(root: Path, logs):
+def collect(root: Path, logs, *, trials=None):
     """Expect a fresh, uninterrupted log per model in the order of the study runner."""
+    trials = TRIALS if trials is None else trials
+    if not trials or {t.model for t in trials.values()} != set(logs):
+        raise ValueError("Supply exactly one log for every model in these trials")
     target = root / FILE
     if target.exists():
         raise FileExistsError("Existing timings in this folder. Verify them or use a new folder.")
@@ -74,10 +77,10 @@ def collect(root: Path, logs):
             tmp.open("wb") as handle,
             gzip.GzipFile(filename="", mode="wb", fileobj=handle, mtime=0, compresslevel=6) as out,
         ):
-            for model in (DEFAULT, SMALL):
+            for model in dict.fromkeys(t.model for t in trials.values()):
                 with logs[model].open(encoding="utf-8") as raw:
                     server = parse_log(raw)
-                    for name, trial in TRIALS.items():
+                    for name, trial in trials.items():
                         if trial.model != model:
                             continue
                         for i, expected in enumerate(recorded(root, name), 1):
@@ -92,13 +95,16 @@ def collect(root: Path, logs):
         tmp.replace(target)
 
 
-def check(root):
+def check(root, *, trials=None):
     """Verify the redacted timing file offline. It contains no text from the server."""
+    trials = TRIALS if trials is None else trials
+    if not trials:
+        raise ValueError("No trials to verify")
     source = root / FILE
     with gzip.open(source, "rt", encoding="utf-8") as stream:
         events = map(json.loads, stream)
         result = {}
-        for name in TRIALS:
+        for name in trials:
             totals = {
                 "calls": 0,
                 "input_tokens": 0,
@@ -129,12 +135,14 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--qwen4-log", type=Path)
     parser.add_argument("--small-log", type=Path)
+    parser.add_argument("--controls", action="store_true", help="Check ROOT/controls separately")
     args = parser.parse_args()
-    if bool(args.qwen4_log) != bool(args.small_log):
-        parser.error("Supply both fresh server logs or neither")
-    if args.qwen4_log:
-        collect(args.root, {DEFAULT: args.qwen4_log, SMALL: args.small_log})
-    print(json.dumps(check(args.root), indent=2))
+    root = args.root / "controls" if args.controls else args.root
+    trials = control_trials(root) if args.controls else TRIALS
+    logs = {k: v for k, v in ((DEFAULT, args.qwen4_log), (SMALL, args.small_log)) if v}
+    if logs:
+        collect(root, logs, trials=trials)
+    print(json.dumps(check(root, trials=trials), indent=2))
 
 
 if __name__ == "__main__":

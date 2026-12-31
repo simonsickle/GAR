@@ -134,8 +134,9 @@ function drawSummary() {
       <td>${pct(value)}</td>${stats}</tr>`;
   });
   $("methods").innerHTML = `<thead><tr><th>Method</th><th class="scale" aria-label="Scale from zero to one hundred percent"></th><th>${title}</th>${head}</tr></thead><tbody>${board.join("")}</tbody>`;
-  const units = removed() ? "The three comparison runs were saved in the original study." : "Time, calls and generated tokens are means per question.";
-  $("explain").textContent = `${measures[metric][1]} ${units}`;
+  const units = removed() ? "RAG, GAR and iterative RAG come from the original study." : "Time, calls and generated tokens are means per question.";
+  const extraNote = exp.supplemental ? " RAG + follow-up was tested separately after the two-source result." : "";
+  $("explain").textContent = `${measures[metric][1]} ${units}${extraNote}`;
   const who = measures[metric][0];
   $("instruction").textContent = `${who} · Iterative GAR scored higher on ${fmt(effect.wins)} of ${fmt(exp.n)} questions, lower on ${fmt(effect.losses)}, and tied on ${fmt(effect.ties)}.`;
 }

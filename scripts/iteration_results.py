@@ -15,8 +15,15 @@ from gar.retrieval import Index, load_documents
 from scripts.analyze import export, load, verify
 from scripts.benchmark import digest, order_for
 from scripts.intervention import sample
-from scripts.iteration_stats import attribution, compare, diagnostics, metrics, withheld
-from scripts.iteration_study import ROOT, TRIALS
+from scripts.iteration_stats import (
+    attribution,
+    compare,
+    compare_control,
+    diagnostics,
+    metrics,
+    withheld,
+)
+from scripts.iteration_study import CONTROLS, ROOT, TRIALS, control_trials
 from scripts.loop_audit import prefix
 from scripts.runtime_check import FILE as TIMINGS
 from scripts.runtime_check import check as check_timings
@@ -38,8 +45,8 @@ def module_digests(*modules):
     return {m.__name__: digest(Path(m.__file__)) for m in modules}
 
 
-def check_configuration(name, config):
-    trial = TRIALS[name]
+def check_configuration(name, config, *, control=False):
+    trial = (CONTROLS if control else TRIALS)[name]
     expected = {
         "dataset": trial.dataset,
         "model": trial.model,
@@ -123,10 +130,10 @@ def audit_prefixes(row, index, k):
             verify({"case": row["case"], "runs": {key: short}}, k, index)
 
 
-def trial_results(raw, out, name, *, full=False):
+def trial_results(raw, out, name, *, full=False, control=False):
     source, destination = raw / name, out / name
     config = read_json(source / "manifest.json")["configuration"]
-    check_configuration(name, config)
+    check_configuration(name, config, control=control)
     data = DATA / config["dataset"]
     # Check the archived bytes as well as validating individual records.
     archived = source / "predictions.jsonl.gz"
@@ -138,7 +145,8 @@ def trial_results(raw, out, name, *, full=False):
     print(f"Replaying {name} · {config['n']:,} rows", flush=True)
     summary = export(source, destination, data=data, full=full, draws=DRAWS)
     _, rows = load(destination)
-    check_population(name, rows)
+    if not control:
+        check_population(name, rows)
     index = Index(load_documents(data / "docs.jsonl"))
     try:
         for row in rows:
@@ -196,27 +204,62 @@ def transfer(primary, smaller, draws=DRAWS):
     }
 
 
-def combined(out):
-    primary = load(out / "hotpot")[1]
-    early = load(out / "early")[1]
-    small = load(out / "small")[1]
-    meta, removed = load(out / "withheld")
-    previous = previous_withheld(meta["configuration"])
+def study_totals(out, trials):
     totals = Counter()
-    for name in TRIALS:
-        trial = TRIALS[name]
+    for name, trial in trials.items():
         totals["question_runs"] += trial.n
         totals["answers_attempted"] += len(trial.methods) * trial.n
         info = read_json(out / name / "diagnostics.json")
         for stat in info["usage"].values():
             for key in ("calls", "input_tokens", "output_tokens", "seconds"):
                 totals[key] += stat[key]
+    return dict(totals)
+
+
+def combined(out):
+    primary = load(out / "hotpot")[1]
+    early = load(out / "early")[1]
+    small = load(out / "small")[1]
+    meta, removed = load(out / "withheld")
+    previous = previous_withheld(meta["configuration"])
     return {
-        "totals": dict(totals),
+        "totals": study_totals(out, TRIALS),
         "attribution": attribution(primary, early, DRAWS),
         "model_transfer": transfer(primary, small, DRAWS),
         "missing_source": withheld(removed, previous, DRAWS),
     }
+
+
+def export_timings(raw, out, trials):
+    if (raw / TIMINGS).is_file():
+        timing_data = check_timings(raw, trials=trials)
+        shutil.copyfile(raw / TIMINGS, out / TIMINGS)
+        if timing_data != check_timings(out, trials=trials):
+            raise ValueError("Timing records did not match the exported predictions")
+        write_json(out / "runtime.json", timing_data)
+
+
+def add_controls(raw, out, *, full=False):
+    """Keep exploratory calls separate from all primary summaries and manifests."""
+    followup = raw / "controls"
+    dest = out / "controls"
+    trials = control_trials(followup)
+    if control_trials(dest).keys() - trials.keys():
+        raise ValueError("Stale supplementary control in output. Choose a new folder.")
+    if not trials:
+        return
+    print("Checking separately timed follow-up controls", flush=True)
+    comparisons = {}
+    for name in trials:
+        trial_results(followup, dest, name, full=full, control=True)
+        config, original = load(out / name)
+        other, baseline = load(dest / name)
+        expected = dict(config["configuration"], methods=["refine-rag"])
+        if other["configuration"] != expected:
+            raise ValueError(f"Settings differ in {name} follow-up control")
+        comparisons[name] = compare_control(original, baseline, DRAWS)
+    export_timings(followup, dest, trials)
+    return {"totals": study_totals(dest, trials), "igar_minus_refine": comparisons}
 
 
 def package(raw, out, *, full=False, trials=None):
@@ -228,13 +271,12 @@ def package(raw, out, *, full=False, trials=None):
     if set(names) != set(TRIALS):
         return
     print("Checking matched cohorts and reader comparisons", flush=True)
-    write_json(out / "analysis.json", combined(out))
-    if (raw / TIMINGS).is_file():
-        timing_data = check_timings(raw)
-        shutil.copyfile(raw / TIMINGS, out / TIMINGS)
-        if timing_data != check_timings(out):
-            raise ValueError("Timing records did not match the exported predictions")
-        write_json(out / "runtime.json", timing_data)
+    analysis = combined(out)
+    export_timings(raw, out, TRIALS)
+    controls = add_controls(raw, out, full=full)
+    if controls:
+        analysis["controls"] = controls
+    write_json(out / "analysis.json", analysis)
     from scripts.iteration_viewer import build
 
     build(out)
