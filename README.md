@@ -4,7 +4,17 @@
 
 GAR asks a local model for three possible answers **before any search**. Each guess includes a specific subject to look up and a way to check it. GAR searches for both corroboration and contrary evidence. The model can reject all three guesses, write a different answer or abstain. Every non-empty answer must cite a passage the model actually received.
 
-[Try iterative GAR](#iterative-gar) · [Read the original findings](results/REPORT.md) · [Inspect the original protocol](docs/experiment.md) · [Download the original offline viewer](https://raw.githubusercontent.com/simonsickle/GAR/main/results/index.html)
+[Try iterative GAR](#iterative-gar) · [Read the iterative study](results/iterations/REPORT.md) · [Run the benchmark](#run-the-iterative-benchmark) · [Original study](results/REPORT.md)
+
+## Does another search help?
+
+On **1,500 fresh HotpotQA questions**, iterative GAR gave **970 exact answers (64.7%)**. One-pass GAR got **751 (50.1%)** and one-pass RAG got **609 (40.6%)**. The loop improved on GAR by **14.6 percentage points** with a paired 95% interval of **12.5 to 16.8 points**. It found both reference passages on 308 questions where GAR missed one or both.
+
+![Six local methods compared on the same HotpotQA questions](results/iterations/comparison.svg)
+
+**The practical surprise was how well the loop worked without the initial guesses.** Starting from a question search and using the same follow-up logic got **968** right in **2.67 seconds** per question. Iterative GAR took **4.78 seconds**. Letting the drafter read evidence first got **978** right. The small differences between the three loops are inconclusive. Try `--method refine-rag` for an inexpensive way to follow a missing link, or `--method igar` to inspect and test competing hypotheses from the start.
+
+All six methods used the same local model and corpus. They differed in how often they searched and how many times they called the model. See [the results and counterexamples](results/iterations/REPORT.md) and the [fixed study design](docs/iterations.md).
 
 ## Iterative GAR
 

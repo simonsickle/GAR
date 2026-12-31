@@ -54,6 +54,23 @@ async function inspect(page) {
     for (const control of controls) {
       await loc("#compare").selectOption(control);
       assert.equal(await loc("#control").inputValue(),control);
+      if (key !== "withheld") {
+        await click("#coverage > summary");
+        const rows = await loc("#coverage-body table").first().locator("tbody tr").evaluateAll(items =>
+          items.map(tr => Array.from(tr.querySelectorAll("td"), td => Number(td.textContent.replaceAll(",", "")))));
+        assert.equal(rows.reduce((sum, row) => sum + row[0], 0), preview ? 2 : n);
+        for (const [count,wins,losses,net] of rows) {
+          assert(wins + losses <= count);
+          assert.equal(net, wins - losses);
+        }
+        assert.match(await text("#coverage-body"),/Exact if answered/);
+        for (const [i, k] of ["gained","lost"].entries()) {
+          assert.equal(rows[i][0], Number((await text(`#filters [data-filter="${k}"] span`)).replaceAll(",","")));
+        }
+        await click("#coverage > summary");
+      } else {
+        assert(await loc("#coverage").isHidden());
+      }
       for (const metric of await options("#measure")) {
         if (key !== "withheld") await loc("#measure").selectOption(metric);
         const board=await text("#methods");

@@ -88,6 +88,24 @@ def verified(root, name):
     return config, rows, summary
 
 
+def coverage(cases, control):
+    """Descriptive switches only. Both the final context and the reader can change."""
+    groups = {
+        key: {"n": 0, "wins": 0, "losses": 0, "igar_exact": 0, "control_exact": 0}
+        for key in ("gained", "lost", "both", "neither")
+    }
+    states = {(1, 0): "gained", (0, 1): "lost", (1, 1): "both", (0, 0): "neither"}
+    for case in cases:
+        after, before = case["runs"]["igar"], case["runs"][control]
+        group = groups[states[after["all_retrieved"], before["all_retrieved"]]]
+        group["n"] += 1
+        group["wins"] += after["em"] > before["em"]
+        group["losses"] += after["em"] < before["em"]
+        group["igar_exact"] += after["em"]
+        group["control_exact"] += before["em"]
+    return groups
+
+
 def make_experiment(root, name, analysis, needed):
     config, rows, summary = verified(root, name)
     diagnostic = read_json(root / name / "diagnostics.json")
@@ -164,6 +182,7 @@ def make_experiment(root, name, analysis, needed):
         "groups": summary["groups"] if not removed else {},
         "depth": diagnostic["depth"]["igar"],
         "usage": diagnostic["usage"],
+        "coverage": {} if removed else {k: coverage(cases, k) for k in scores if k != "igar"},
         "cases": cases,
     }
 
@@ -201,6 +220,10 @@ def build(root: Path):
     for key in DISPLAY:
         if data["experiments"][key]["n"] != TRIALS[key].n:
             raise ValueError(f"Incomplete study in {key}")
+    breakdown = {k: v["coverage"] for k, v in data["experiments"].items() if v["coverage"]}
+    (root / "coverage.json").write_text(
+        json.dumps(breakdown, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+    )
     (root / "index.html").write_text(render(data), encoding="utf-8")
     from scripts.iteration_chart import chart
 

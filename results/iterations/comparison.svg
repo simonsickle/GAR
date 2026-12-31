@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="550" viewBox="0 0 1080 550" role="img" aria-labelledby="heading desc">
+<title id="heading">GAR · Exact answer and evidence accuracy on HotpotQA</title>
+<desc id="desc">The darker section represents answers that also cited exactly the annotated passages. One-pass RAG 40.6% exact, 29.6% with all and only the reference passages. One-pass GAR 50.1% exact, 39.7% with all and only the reference passages. Iterative RAG 59.5% exact, 49.3% with all and only the reference passages. RAG + follow-up 64.5% exact, 55.2% with all and only the reference passages. Matched RAG 65.2% exact, 56.3% with all and only the reference passages. Iterative GAR 64.7% exact, 55.6% with all and only the reference passages.</desc>
+<rect width="1080" height="550" fill="#f7f9f5" rx="14"/>
+<g font-family="system-ui, sans-serif" font-variant-numeric="tabular-nums">
+<text x="36" y="42" font-size="15" font-weight="720" fill="#006856" text-anchor="start">GAR    /    STUDY 02</text>
+<text x="1042" y="42" font-size="17" font-weight="500" fill="#465e59" text-anchor="end">Qwen4   ·   1,500 HotpotQA questions   ·   Five final passages</text>
+<text x="36" y="95" font-size="35" font-weight="600" fill="#152c29" text-anchor="start">Answer accuracy and supporting evidence</text>
+<rect x="37" y="121" width="20.00" height="14" fill="#9bb7b2"/>
+<text x="69" y="135" font-size="17" font-weight="500" fill="#465e59" text-anchor="start">Exact answer</text>
+<rect x="236" y="121" width="20.00" height="14" fill="#006856"/>
+<text x="269" y="135" font-size="17" font-weight="500" fill="#465e59" text-anchor="start">Exact answer with exactly the reference passages cited</text>
+<text x="36" y="188" font-size="16" font-weight="600" fill="#465e59" text-anchor="start">Method</text>
+<text x="275.0" y="188" font-size="14" font-weight="500" fill="#465e59" text-anchor="middle">0%</text>
+<text x="375.0" y="188" font-size="14" font-weight="500" fill="#465e59" text-anchor="middle">25%</text>
+<text x="475.0" y="188" font-size="14" font-weight="500" fill="#465e59" text-anchor="middle">50%</text>
+<text x="575.0" y="188" font-size="14" font-weight="500" fill="#465e59" text-anchor="middle">75%</text>
+<text x="675.0" y="188" font-size="14" font-weight="500" fill="#465e59" text-anchor="middle">100%</text>
+<text x="776" y="188" font-size="16" font-weight="600" fill="#465e59" text-anchor="end">Exact</text>
+<text x="914" y="188" font-size="16" font-weight="600" fill="#465e59" text-anchor="end">With sources</text>
+<text x="1042" y="188" font-size="16" font-weight="600" fill="#465e59" text-anchor="end">Mean time</text>
+<rect x="36" y="202" width="1006.00" height="1" fill="#d5e1dd"/>
+<text x="36" y="233" font-size="19" font-weight="500" fill="#152c29" text-anchor="start">One-pass RAG</text>
+<rect x="275" y="216" width="400.00" height="19" fill="#e5ebe7"/>
+<rect x="275" y="216" width="162.40" height="19" fill="#9bb7b2"/>
+<rect x="275" y="216" width="118.40" height="19" fill="#006856"/>
+<text x="776" y="233" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">40.6%</text>
+<text x="914" y="233" font-size="19" font-weight="500" fill="#006856" text-anchor="end">29.6%</text>
+<text x="1042" y="233" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">0.75 s</text>
+<rect x="36" y="249" width="1006.00" height="1" fill="#d5e1dd"/>
+<text x="36" y="280" font-size="19" font-weight="500" fill="#152c29" text-anchor="start">One-pass GAR</text>
+<rect x="275" y="263" width="400.00" height="19" fill="#e5ebe7"/>
+<rect x="275" y="263" width="200.27" height="19" fill="#9bb7b2"/>
+<rect x="275" y="263" width="158.93" height="19" fill="#006856"/>
+<text x="776" y="280" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">50.1%</text>
+<text x="914" y="280" font-size="19" font-weight="500" fill="#006856" text-anchor="end">39.7%</text>
+<text x="1042" y="280" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">4.00 s</text>
+<rect x="36" y="296" width="1006.00" height="1" fill="#d5e1dd"/>
+<text x="36" y="327" font-size="19" font-weight="500" fill="#152c29" text-anchor="start">Iterative RAG</text>
+<rect x="275" y="310" width="400.00" height="19" fill="#e5ebe7"/>
+<rect x="275" y="310" width="237.87" height="19" fill="#9bb7b2"/>
+<rect x="275" y="310" width="197.07" height="19" fill="#006856"/>
+<text x="776" y="327" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">59.5%</text>
+<text x="914" y="327" font-size="19" font-weight="500" fill="#006856" text-anchor="end">49.3%</text>
+<text x="1042" y="327" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">4.20 s</text>
+<rect x="36" y="343" width="1006.00" height="1" fill="#d5e1dd"/>
+<text x="36" y="374" font-size="19" font-weight="500" fill="#152c29" text-anchor="start">RAG + follow-up</text>
+<rect x="275" y="357" width="400.00" height="19" fill="#e5ebe7"/>
+<rect x="275" y="357" width="258.13" height="19" fill="#9bb7b2"/>
+<rect x="275" y="357" width="220.80" height="19" fill="#006856"/>
+<text x="776" y="374" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">64.5%</text>
+<text x="914" y="374" font-size="19" font-weight="500" fill="#006856" text-anchor="end">55.2%</text>
+<text x="1042" y="374" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">2.67 s</text>
+<rect x="36" y="390" width="1006.00" height="1" fill="#d5e1dd"/>
+<text x="36" y="421" font-size="19" font-weight="500" fill="#152c29" text-anchor="start">Matched RAG</text>
+<rect x="275" y="404" width="400.00" height="19" fill="#e5ebe7"/>
+<rect x="275" y="404" width="260.80" height="19" fill="#9bb7b2"/>
+<rect x="275" y="404" width="225.33" height="19" fill="#006856"/>
+<text x="776" y="421" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">65.2%</text>
+<text x="914" y="421" font-size="19" font-weight="500" fill="#006856" text-anchor="end">56.3%</text>
+<text x="1042" y="421" font-size="19" font-weight="500" fill="#152c29" text-anchor="end">4.93 s</text>
+<rect x="23" y="437" width="1034.00" height="47" fill="#dfefe8"/>
+<rect x="36" y="437" width="1006.00" height="1" fill="#d5e1dd"/>
+<text x="36" y="468" font-size="19" font-weight="700" fill="#152c29" text-anchor="start">Iterative GAR</text>
+<rect x="275" y="451" width="400.00" height="19" fill="#e5ebe7"/>
+<rect x="275" y="451" width="258.67" height="19" fill="#9bb7b2"/>
+<rect x="275" y="451" width="222.40" height="19" fill="#006856"/>
+<text x="776" y="468" font-size="19" font-weight="700" fill="#152c29" text-anchor="end">64.7%</text>
+<text x="914" y="468" font-size="19" font-weight="700" fill="#006856" text-anchor="end">55.6%</text>
+<text x="1042" y="468" font-size="19" font-weight="700" fill="#152c29" text-anchor="end">4.78 s</text>
+<text x="36" y="522" font-size="17" font-weight="450" fill="#465e59" text-anchor="start">Same questions and local model for every method. Additional searches and model calls count toward time.</text>
+</g>
+</svg>

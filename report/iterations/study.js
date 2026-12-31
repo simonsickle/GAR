@@ -142,6 +142,7 @@ function drawSummary() {
 }
 
 function drawGroups() {
+  drawCoverage();
   const entries = Object.entries(exp.groups);
   const pair = entries[0]?.[1][control] ? control : "gar";
   $("slices").innerHTML = entries.length < 2 ? "" : `
@@ -150,6 +151,34 @@ function drawGroups() {
       [g,fmt(r.igar.n),pct(r.igar[metric]),pct(r[pair][metric]),delta(r.igar[metric]-r[pair][metric])+" pts"]
     ))}
     <p>${measures[metric][0]} by question type. These smaller comparisons are exploratory.</p></div></details>`;
+}
+
+function drawCoverage() {
+  $("coverage").hidden = removed();
+  if (removed()) return;
+  const rows = exp.coverage[control];
+  const groups = [
+    ["gained", "Only iterative GAR"], ["lost", "Only " + labels[control]], ["both", "Both"], ["neither", "Neither"]
+  ];
+  const signed = n => (n > 0 ? "+" : "") + fmt(n);
+  const [a, b] = [exp.scores.igar, exp.scores[control]];
+  const attempts = (label, s) => {
+    const exact = Math.round(exp.n * s.em);
+    const blank = Math.round(exp.n * s.abstain);
+    const answers = exp.n - blank;
+    return [label, fmt(exact), fmt(answers - exact), fmt(blank), answers ? pct(exact / answers) : "—"];
+  };
+  $("coverage-body").innerHTML = `
+    <p>Compare iterative GAR with ${labels[control]}. A complete set contains every reference passage in the final five. Wins and losses count changes in exact answers.</p>
+    ${table(["Complete set", "Questions", "Wins", "Losses", "Net"], groups.map(([key, label]) => {
+      const g = rows[key];
+      return [label, fmt(g.n), fmt(g.wins), fmt(g.losses), signed(g.wins - g.losses)];
+    }))}
+    <p>The systems can also interpret passages differently. The counts describe where scores changed. They cannot isolate the cause.</p>
+    ${table(["Method", "Exact", "Other answer", "Blank", "Exact if answered"], [
+      attempts(labels.igar, a), attempts(labels[control], b)
+    ])}
+    <p>Other answers include partial matches and different wordings. A system that abstains less can give more exact answers and more nonmatching answers.</p>`;
 }
 
 function drawDetails() {
@@ -213,6 +242,8 @@ function filterCases(id, update = true) {
   } else {
     filters.push(
       ["new","All guesses missed, answer exact", item => item.runs.igar.outside === 1],
+      ["gained","Only loop found all sources", item => item.runs.igar.all_retrieved && !item.runs[control].all_retrieved],
+      ["lost","Only control found all sources", item => !item.runs.igar.all_retrieved && item.runs[control].all_retrieved],
       ["citation","Exact with citation mismatch", item => item.runs.igar.em && !item.runs.igar.grounded_em],
       ["blank","Abstained", item => item.runs.igar.abstain]
     );

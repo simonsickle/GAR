@@ -27,7 +27,7 @@ from scripts.iteration_results import (
 )
 from scripts.iteration_stats import attribution, diagnostics
 from scripts.iteration_study import CONTROLS, TRIALS
-from scripts.iteration_viewer import brief, make_experiment, render, verified
+from scripts.iteration_viewer import brief, coverage, make_experiment, render, verified
 from tests.test_loop import Chain, hypothesis, response
 
 
@@ -204,3 +204,21 @@ class ResultTests(unittest.TestCase):
         self.assertNotIn("</script><untrusted>", html)
         packed = re.search(r'<script id="data"[^>]*>([^<]+)</script>', html)[1]
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(packed))), payload)
+
+    def test_coverage_counts_all_four_states_and_both_switches(self):
+        def case(a, b, exact, other):
+            return {
+                "runs": {
+                    "igar": {"all_retrieved": a, "em": exact},
+                    "gar": {"all_retrieved": b, "em": other},
+                }
+            }
+
+        rows = [case(1, 0, 1, 0), case(0, 1, 0, 1), case(1, 1, 0, 1), case(0, 0, 1, 1)]
+        groups = coverage(rows, "gar")
+        self.assertEqual(sum(v["n"] for v in groups.values()), len(rows))
+        self.assertEqual(groups["gained"]["wins"], 1)
+        self.assertEqual(groups["lost"]["losses"], 1)
+        self.assertEqual(groups["both"]["losses"], 1)
+        self.assertEqual(groups["neither"]["wins"], 0)
+        self.assertEqual(groups["neither"]["igar_exact"], 1)
