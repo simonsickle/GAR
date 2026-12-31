@@ -1,0 +1,274 @@
+{
+  "hotpot": {
+    "early": {
+      "both": {
+        "control_exact": 846,
+        "igar_exact": 845,
+        "losses": 19,
+        "n": 1250,
+        "wins": 18
+      },
+      "gained": {
+        "control_exact": 51,
+        "igar_exact": 97,
+        "losses": 4,
+        "n": 143,
+        "wins": 50
+      },
+      "lost": {
+        "control_exact": 10,
+        "igar_exact": 7,
+        "losses": 3,
+        "n": 16,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 22,
+        "igar_exact": 21,
+        "losses": 2,
+        "n": 91,
+        "wins": 1
+      }
+    },
+    "gar": {
+      "both": {
+        "control_exact": 690,
+        "igar_exact": 724,
+        "losses": 39,
+        "n": 1085,
+        "wins": 73
+      },
+      "gained": {
+        "control_exact": 38,
+        "igar_exact": 218,
+        "losses": 0,
+        "n": 308,
+        "wins": 180
+      },
+      "lost": {
+        "control_exact": 6,
+        "igar_exact": 6,
+        "losses": 0,
+        "n": 9,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 17,
+        "igar_exact": 22,
+        "losses": 3,
+        "n": 98,
+        "wins": 8
+      }
+    },
+    "iterative": {
+      "both": {
+        "control_exact": 843,
+        "igar_exact": 883,
+        "losses": 46,
+        "n": 1309,
+        "wins": 86
+      },
+      "gained": {
+        "control_exact": 21,
+        "igar_exact": 59,
+        "losses": 1,
+        "n": 84,
+        "wins": 39
+      },
+      "lost": {
+        "control_exact": 14,
+        "igar_exact": 8,
+        "losses": 6,
+        "n": 24,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 14,
+        "igar_exact": 20,
+        "losses": 1,
+        "n": 83,
+        "wins": 7
+      }
+    },
+    "matched-rag": {
+      "both": {
+        "control_exact": 937,
+        "igar_exact": 929,
+        "losses": 23,
+        "n": 1371,
+        "wins": 15
+      },
+      "gained": {
+        "control_exact": 3,
+        "igar_exact": 13,
+        "losses": 0,
+        "n": 22,
+        "wins": 10
+      },
+      "lost": {
+        "control_exact": 16,
+        "igar_exact": 8,
+        "losses": 8,
+        "n": 27,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 22,
+        "igar_exact": 20,
+        "losses": 3,
+        "n": 80,
+        "wins": 1
+      }
+    },
+    "once": {
+      "both": {
+        "control_exact": 720,
+        "igar_exact": 724,
+        "losses": 18,
+        "n": 1085,
+        "wins": 22
+      },
+      "gained": {
+        "control_exact": 49,
+        "igar_exact": 218,
+        "losses": 4,
+        "n": 308,
+        "wins": 173
+      },
+      "lost": {
+        "control_exact": 7,
+        "igar_exact": 6,
+        "losses": 1,
+        "n": 9,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 21,
+        "igar_exact": 22,
+        "losses": 2,
+        "n": 98,
+        "wins": 3
+      }
+    },
+    "question-early": {
+      "both": {
+        "control_exact": 761,
+        "igar_exact": 755,
+        "losses": 25,
+        "n": 1106,
+        "wins": 19
+      },
+      "gained": {
+        "control_exact": 107,
+        "igar_exact": 187,
+        "losses": 2,
+        "n": 287,
+        "wins": 82
+      },
+      "lost": {
+        "control_exact": 8,
+        "igar_exact": 4,
+        "losses": 4,
+        "n": 14,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 23,
+        "igar_exact": 24,
+        "losses": 2,
+        "n": 93,
+        "wins": 3
+      }
+    },
+    "question-once": {
+      "both": {
+        "control_exact": 501,
+        "igar_exact": 501,
+        "losses": 16,
+        "n": 745,
+        "wins": 16
+      },
+      "gained": {
+        "control_exact": 105,
+        "igar_exact": 441,
+        "losses": 2,
+        "n": 648,
+        "wins": 338
+      },
+      "lost": {
+        "control_exact": 4,
+        "igar_exact": 2,
+        "losses": 2,
+        "n": 7,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 23,
+        "igar_exact": 26,
+        "losses": 2,
+        "n": 100,
+        "wins": 5
+      }
+    },
+    "rag": {
+      "both": {
+        "control_exact": 495,
+        "igar_exact": 501,
+        "losses": 26,
+        "n": 745,
+        "wins": 32
+      },
+      "gained": {
+        "control_exact": 88,
+        "igar_exact": 441,
+        "losses": 1,
+        "n": 648,
+        "wins": 354
+      },
+      "lost": {
+        "control_exact": 3,
+        "igar_exact": 2,
+        "losses": 1,
+        "n": 7,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 23,
+        "igar_exact": 26,
+        "losses": 4,
+        "n": 100,
+        "wins": 7
+      }
+    },
+    "refine-rag": {
+      "both": {
+        "control_exact": 921,
+        "igar_exact": 918,
+        "losses": 28,
+        "n": 1356,
+        "wins": 25
+      },
+      "gained": {
+        "control_exact": 10,
+        "igar_exact": 24,
+        "losses": 0,
+        "n": 37,
+        "wins": 14
+      },
+      "lost": {
+        "control_exact": 17,
+        "igar_exact": 10,
+        "losses": 7,
+        "n": 27,
+        "wins": 0
+      },
+      "neither": {
+        "control_exact": 20,
+        "igar_exact": 18,
+        "losses": 3,
+        "n": 80,
+        "wins": 1
+      }
+    }
+  }
+}

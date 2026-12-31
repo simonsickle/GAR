@@ -268,6 +268,22 @@ def package(raw, out, *, full=False, trials=None):
     names = list(TRIALS) if trials is None else trials
     for name in names:
         trial_results(raw, out, name, full=full)
+    if set(names) == {"hotpot", "early"}:
+        # The two matched runs suffice to examine drafting and stopping with
+        # one local model. Do not pull in any old cohorts from the destination.
+        from scripts.iteration_viewer import build
+
+        primary = load(out / "hotpot")[1]
+        early = load(out / "early")[1]
+        write_json(
+            out / "analysis.json",
+            {
+                "totals": study_totals(out, {name: TRIALS[name] for name in ("hotpot", "early")}),
+                "attribution": attribution(primary, early, DRAWS),
+            },
+        )
+        build(out, display=("hotpot",))
+        return
     if set(names) != set(TRIALS):
         return
     print("Checking matched cohorts and reader comparisons", flush=True)
@@ -287,6 +303,11 @@ if __name__ == "__main__":
     parser.add_argument("--raw", type=Path, default=ROOT / ".cache/loop-runs")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--full", action="store_true", help="Also repeat every lexical search")
-    parser.add_argument("--trials", nargs="+", choices=TRIALS, help="Audit selected trials only")
+    parser.add_argument(
+        "--trials",
+        nargs="+",
+        choices=TRIALS,
+        help="Audit selected trials only. 'hotpot early' also builds the main comparison viewer.",
+    )
     args = parser.parse_args()
     package(args.raw, args.out, full=args.full, trials=args.trials)

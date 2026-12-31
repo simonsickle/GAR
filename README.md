@@ -4,7 +4,7 @@
 
 GAR asks a local model for three possible answers **before any search**. Each guess includes a specific subject to look up and a way to check it. GAR searches for both corroboration and contrary evidence. The model can reject all three guesses, write a different answer or abstain. Every non-empty answer must cite a passage the model actually received.
 
-[Try iterative GAR](#iterative-gar) · [Read the iterative study](results/iterations/REPORT.md) · [Run the benchmark](#run-the-iterative-benchmark) · [Original study](results/REPORT.md)
+[Try iterative GAR](#iterative-gar) · [Read the iterative study](results/iterations/REPORT.md) · [Download the offline explorer](https://raw.githubusercontent.com/simonsickle/GAR/main/results/iterations/index.html) · [Run the benchmark](#run-the-iterative-benchmark) · [Original study](results/REPORT.md)
 
 ## Does another search help?
 
@@ -12,9 +12,13 @@ On **1,500 fresh HotpotQA questions**, iterative GAR gave **970 exact answers (6
 
 ![Six local methods compared on the same HotpotQA questions](results/iterations/comparison.svg)
 
+**Inspect any decision.** Open `results/iterations/index.html` in a recent browser. If you are on GitHub, save the [raw HTML](https://raw.githubusercontent.com/simonsickle/GAR/main/results/iterations/index.html) first. Choose a comparison, filter to gains or losses, and expand the sources to see the sentences the model cited. It works offline without a model or a server.
+
 **The practical surprise was how well the loop worked without the initial guesses.** Starting from a question search and using the same follow-up logic got **968** right in **2.67 seconds** per question. Iterative GAR took **4.78 seconds**. Letting the drafter read evidence first got **978** right. The small differences between the three loops are inconclusive. Try `--method refine-rag` for an inexpensive way to follow a missing link, or `--method igar` to inspect and test competing hypotheses from the start.
 
 All six methods used the same local model and corpus. They differed in how often they searched and how many times they called the model. See [the results and counterexamples](results/iterations/REPORT.md) and the [fixed study design](docs/iterations.md).
+
+**When is it worth guessing?** With the same reader and only one round of retrieval, drafting first helped by 10.9 points. When the reader could request more evidence, the gap fell to 2.0 points. Planning a follow-up before answering narrowed it to 0.1. For a faster option, `--method refine-rag --early-stop` scored 59.9% in 1.51 seconds. See [the paired reader comparison](results/iterations/REPORT.md#what-did-the-first-three-guesses-add).
 
 ## Iterative GAR
 
@@ -166,6 +170,14 @@ QUESTIONS
 Each question needs a unique `id`, its `question`, a list of acceptable `answers`, the document IDs that support the answer in `gold`, and a `group` for separate scores. Only `docs.jsonl` is indexed. The model receives one question at a time without its labels. Inspect `scores.csv`, `summary.json` and `predictions.jsonl.gz` in the trial’s report directory. Two questions illustrate the format. Use a larger held-out set to draw conclusions.
 
 ## Run the iterative benchmark
+
+**Explore the two-source results without a model.** After installing the study dependencies, run the following commands. They rebuild the comparison of initial guesses and stopping policies using archived calls. Open `.cache/reader-report/index.html` locally. Add `--full` to repeat every BM25 search as well.
+
+```sh
+.venv/bin/python -m scripts.prepare
+.venv/bin/python -m scripts.iteration_results --raw results/iterations \
+    --out .cache/reader-report --trials hotpot early
+```
 
 With both models installed on Apple Silicon and port 8080 available, the following commands prepare all inputs and run the [fixed trials](docs/iterations.md). The runner starts and releases each model it loads. Complete trials take many hours. A repeated command resumes at the next unfinished question. Add `--trials hotpot` to run only the main comparison.
 

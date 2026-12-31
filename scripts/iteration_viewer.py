@@ -21,6 +21,13 @@ from scripts.loop_audit import prefix
 TEMPLATES = ROOT / "report/iterations"
 DISPLAY = ("hotpot", "musique", "squad", "small", "withheld")
 ORDER = ("rag", "gar", "iterative", "refine-rag", "matched-rag", "igar")
+EARLY = {
+    # Browser label, statistical comparison, recorded method, optional prefix cap.
+    "once": ("draft_once", "igar", 1),
+    "early": ("draft_early", "igar", None),
+    "question-once": ("question_once", "refine-rag", 1),
+    "question-early": ("question_early", "refine-rag", None),
+}
 
 
 def proposals(drafts, searches, verdicts=()):
@@ -117,12 +124,12 @@ def make_experiment(root, name, analysis, needed):
     if name == "hotpot":
         _, alt, _ = verified(root, "early")
         study = analysis["attribution"]
-        for key, condition in (("once", "draft_once"), ("early", "draft_early")):
+        for key, (condition, method, cap) in EARLY.items():
             scores[key] = study["scores"][condition]
             comparisons[key] = study["contrasts"]["draft_loop_minus_" + condition]
             for group, values in summary["groups"].items():
                 subset = [row for row in alt if row["case"]["group"] == group]
-                values[key] = aggregate(metrics(subset, "igar", 1 if key == "once" else None))
+                values[key] = aggregate(metrics(subset, method, cap))
     if removed:
         alt = previous_withheld(config)
         previous = load(PREVIOUS / "squad")[1]
@@ -166,8 +173,9 @@ def make_experiment(root, name, analysis, needed):
                 case["removed"] = {"answers": before["answers"], "id": before["gold"][0]}
                 needed["squad"].update(before["gold"])
             else:
-                runs["early"] = other["runs"]["igar"]
-                runs["once"] = prefix(runs["early"], 1)
+                for key, (_, method, cap) in EARLY.items():
+                    saved = other["runs"][method]
+                    runs[key] = prefix(saved, cap) if cap else saved
         case["runs"] = {key: brief(trace, question, needed[dataset]) for key, trace in runs.items()}
         cases.append(case)
     return {
@@ -176,7 +184,7 @@ def make_experiment(root, name, analysis, needed):
         "docs": config["docs"],
         "n": len(cases),
         "supplemental": name in supplemental,
-        "keys": [k for k in (*ORDER, "once", "early") if k in scores],
+        "keys": [k for k in (*ORDER, *EARLY) if k in scores],
         "scores": scores,
         "comparisons": comparisons,
         "groups": summary["groups"] if not removed else {},
@@ -187,10 +195,10 @@ def make_experiment(root, name, analysis, needed):
     }
 
 
-def payload(root):
+def payload(root, display=DISPLAY):
     analysis = read_json(root / "analysis.json")
     needed = defaultdict(set)
-    experiments = {name: make_experiment(root, name, analysis, needed) for name in DISPLAY}
+    experiments = {name: make_experiment(root, name, analysis, needed) for name in display}
     documents = {}
     for dataset, keys in needed.items():
         documents[dataset] = {
@@ -215,9 +223,9 @@ def render(content):
     )
 
 
-def build(root: Path):
-    data = payload(root)
-    for key in DISPLAY:
+def build(root: Path, *, display=DISPLAY):
+    data = payload(root, display)
+    for key in display:
         if data["experiments"][key]["n"] != TRIALS[key].n:
             raise ValueError(f"Incomplete study in {key}")
     breakdown = {k: v["coverage"] for k, v in data["experiments"].items() if v["coverage"]}

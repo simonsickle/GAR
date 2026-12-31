@@ -6,7 +6,7 @@
 
 ![HotpotQA exact answers, exact answers with matching sources, and mean latency](comparison.svg)
 
-[Design fixed before scoring](../../docs/iterations.md) · [Data and credits](../../data/README.md) · [Scores](hotpot/scores.csv) · [Paired estimates](hotpot/summary.json) · [Diagnostics](hotpot/diagnostics.json) · [Raw predictions](hotpot/predictions.jsonl.gz)
+[Download the offline explorer](https://raw.githubusercontent.com/simonsickle/GAR/main/results/iterations/index.html) · [Design fixed before scoring](../../docs/iterations.md) · [Data and credits](../../data/README.md) · [Scores](hotpot/scores.csv) · [Paired estimates](hotpot/summary.json) · [Diagnostics](hotpot/diagnostics.json) · [Raw predictions](hotpot/predictions.jsonl.gz)
 
 ## A fair test of another search
 
@@ -49,6 +49,26 @@ Resampling questions in 1,461 groups connected by shared reference titles gave a
 
 On the 1,218 questions that required following a link, GAR went from 46.1% to 63.0% with iteration. On 282 comparison questions it went from 67.0% to 72.0%.
 
+## What did the first three guesses add?
+
+We ran the same 1,500 questions again with the reader allowed to answer immediately. That lets us compare **the same reader** under three policies, each with and without initial guesses. Each cell shows exact matches and mean seconds per question.
+
+| Policy | Question search first | Three guesses first | Effect of guesses | Paired 95% interval |
+|---|---:|---:|---:|---:|
+| Stop after the first reading | 633 · 42.2% · 1.14 s | 797 · 53.1% · 3.20 s | +10.9 points | +8.9 to +12.9 |
+| Search again only if the reader asks | 899 · 59.9% · 1.51 s | 929 · 61.9% · 3.41 s | +2.0 points | +0.5 to +3.5 |
+| Plan a follow-up before answering | 968 · 64.5% · 2.67 s | 970 · 64.7% · 4.78 s | +0.1 points | −1.0 to +1.3 |
+
+**Guessing helped most when there was only one chance to retrieve.** Compared with a single round, planning a follow-up reduced the estimated advantage of drafting by **10.8 points** (95% interval 8.6 to 13.0). A plausible explanation is that a second search lets the model discover the intermediate name directly in a passage. The next section shows how often evidence actually changed.
+
+The original GAR verifier and the new reader differ. Keeping GAR's opening retrieval and swapping in the new reader for one pass improved exact match by 3.1 points (46 answers). Refinement with that reader added another 11.5 points (173 answers, 95% interval 9.7 to 13.4 points). So the original gain of 219 includes both changes. This comparison uses the same initial queries and results on all 1,500 questions.
+
+**If speed matters**, `--method refine-rag --early-stop` averaged 1.33 model calls and 50 generated tokens. It came within seven exact answers of the older iterative RAG while using 1.51 seconds instead of 4.20. It gave 688 exact answers with exactly the reference citations, below the older system's 739. For evidence-sensitive work, planning the follow-up was worthwhile here.
+
+[Immediate reader traces](early/predictions.jsonl.gz) · [Decisions at each round limit](early/diagnostics.json) · [Paired comparisons and interaction](analysis.json)
+
+The first row truncates each early-stop run just before any follow-up search. Only a blank can proceed to another pass under that policy. The planned runs in the third row start with a different decision and can change what the immediate reader would have answered. Their initial search rankings matched the early-stop runs. Timings for shorter policies use cumulative time up to their last decision.
+
 ## When more evidence helped
 
 The three initial guesses, opening queries, rankings and first five passages were identical for GAR and iterative GAR on **every question**, even though the model ran separately for each method. The following breakdown groups questions by whether each method's final five included both reference passages.
@@ -81,11 +101,13 @@ Values are per question on an Apple M5 Max. Mean times exclude model loading and
 
 ## Three cases to inspect
 
-**Following the right name.** For a question about Tom Shearn's team, the drafts pointed to Wigan Warriors, Salford Red Devils and London Broncos. The first search still found Shearn's record. The planner picked out Louisville Bats and searched for its former name. The second passage supplied **Louisville RiverBats**. Both one-pass methods abstained. RAG with follow-up solved it too. Case `5a87ee7b55429938390d3eb6`.
+The links below open individual predictions in the local copy of this report. On GitHub, download the explorer, open it in a recent browser and search for the case ID. The HTML includes the results, excerpts and search history.
 
-**Recovering on the third pass.** A question about Susan B. Landau asked which actor's last film released during his lifetime was a sports comedy she produced. The first guesses were three other movies. A second lookup still pursued the wrong movie, but the model kept Landau's filmography and searched again. It found *Cool Runnings* and answered **John Candy** with both references. Case `5ae80d25554299540e5a5709`.
+**Following the right name.** For a question about Tom Shearn's team, the drafts pointed to Wigan Warriors, Salford Red Devils and London Broncos. The first search still found Shearn's record. The planner picked out Louisville Bats and searched for its former name. The second passage supplied **Louisville RiverBats**. Both one-pass methods abstained. RAG with follow-up solved it too. [Case `5a87ee7b55429938390d3eb6`](index.html#hotpot/5a87ee7b55429938390d3eb6/gar/em).
 
-**Citing the right passages and getting the answer wrong.** For a band membership comparison, the selected lines describe DC Talk as a trio and list four members for Manchester Orchestra. One-pass GAR chose Manchester Orchestra. Iterative GAR cited both lines and incorrectly chose DC Talk. Even exact quotes from both reference passages cannot guarantee a valid conclusion. Case `5ae151985542990adbacf74d`.
+**Recovering on the third pass.** A question about Susan B. Landau asked which actor's last film released during his lifetime was a sports comedy she produced. The first guesses were three other movies. A second lookup still pursued the wrong movie, but the model kept Landau's filmography and searched again. It found *Cool Runnings* and answered **John Candy** with both references. [Case `5ae80d25554299540e5a5709`](index.html#hotpot/5ae80d25554299540e5a5709/gar/em).
+
+**Citing the right passages and getting the answer wrong.** For a band membership comparison, the selected lines describe DC Talk as a trio and list four members for Manchester Orchestra. One-pass GAR chose Manchester Orchestra. Iterative GAR cited both lines and incorrectly chose DC Talk. Even exact quotes from both reference passages cannot guarantee a valid conclusion. [Case `5ae151985542990adbacf74d`](index.html#hotpot/5ae151985542990adbacf74d/gar/em).
 
 ## Verification and scope
 

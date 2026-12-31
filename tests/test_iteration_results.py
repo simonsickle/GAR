@@ -170,6 +170,10 @@ class ResultTests(unittest.TestCase):
             self.assertEqual(payload["scores"]["igar"]["em"], 1)
             self.assertEqual(payload["groups"]["chain"]["early"]["em"], 1)
             self.assertEqual(payload["comparisons"]["once"]["em"]["wins"], 1)
+            self.assertEqual(payload["groups"]["chain"]["question-early"]["em"], 1)
+            self.assertEqual(payload["comparisons"]["question-once"]["em"]["wins"], 1)
+            self.assertFalse(payload["cases"][0]["runs"]["question-early"]["drafts"])
+            self.assertEqual(len(payload["cases"][0]["runs"]["question-once"]["rounds"]), 1)
             self.assertEqual(
                 payload["cases"][0]["runs"]["igar"]["rounds"][-1]["facts"][-1]["document"], "c"
             )

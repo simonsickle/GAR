@@ -8,7 +8,8 @@ const { chromium } = require("playwright-core");
 const source = path.resolve(process.argv[2] || "results/iterations/index.html");
 const url = pathToFileURL(source).href;
 const preview = process.argv.includes("--fixture");
-const expected = {hotpot:1500, musique:600, squad:500, small:750, withheld:229};
+const primary = process.argv.includes("--primary");
+const expected = primary ? {hotpot:1500} : {hotpot:1500, musique:600, squad:500, small:750, withheld:229};
 
 async function inspect(page) {
   const errors = [], network = [];
@@ -26,11 +27,13 @@ async function inspect(page) {
   const ready = () => loc("#app").waitFor({state:"visible", timeout:45000});
   await page.goto(url);
   await ready();
-  assert.equal(await loc("#tabs button").count(), 5);
+  assert.equal(await loc("#tabs button").count(), Object.keys(expected).length);
+  assert.equal(await loc("#tabs").isHidden(), primary);
   assert.equal(await loc("#dataset").inputValue(),"hotpot");
   assert.equal(await loc("#case .proposal").count() >= 3,true);
   await click("#attribution > summary");
-  assert.equal(await loc("#factor tbody tr").count(),2);
+  assert.equal(await loc("#factor tbody tr").count(),3);
+  assert.match(await text("#factor"), /Early stop/);
   await click("#attribution > summary");
   await click("#method-notes > summary");
   assert.match(await text("#notes"),/5,000/);
@@ -38,7 +41,7 @@ async function inspect(page) {
   await click("#methods [data-control=rag]");
   assert.equal(await loc("#compare").inputValue(),"rag");
   for (const [key,n] of Object.entries(expected)) {
-    await click(`#tabs button[data-trial="${key}"]`);
+    if (!primary) await click(`#tabs button[data-trial="${key}"]`);
     assert.equal(await loc("#dataset").inputValue(),key);
     if (!preview) assert.equal(await text("#position"),`1 of ${n.toLocaleString("en-US")}`);
     assert.equal(await loc("#caps button").count(),key==="hotpot"?4:3);
@@ -51,6 +54,9 @@ async function inspect(page) {
       assert.match(await text("#case .references"),/Original answer/);
     }
     const controls = await options("#control");
+    if (key === "hotpot" && !preview) {
+      assert(controls.includes("question-early") && controls.includes("question-once"));
+    }
     for (const control of controls) {
       await loc("#compare").selectOption(control);
       assert.equal(await loc("#control").inputValue(),control);
@@ -117,7 +123,7 @@ async function inspect(page) {
     }
   }
 
-  await loc("#tabs [data-trial=hotpot]").click();
+  if (!primary) await loc("#tabs [data-trial=hotpot]").click();
   await loc("#control").selectOption("matched-rag");
   await loc("#measure").selectOption("em");
   await click("#next");
@@ -136,9 +142,9 @@ async function inspect(page) {
   await page.emulateMedia({colorScheme:"dark"});
   for(const width of [820,760,430,390,350,320]) {
     await page.setViewportSize({width,height:860});
-    for (const trial of ["hotpot","musique","withheld"]) {
-      if(width<=760) await loc("#dataset").selectOption(trial);
-      else await click(`#tabs [data-trial=${trial}]`);
+    for (const trial of primary ? ["hotpot"] : ["hotpot","musique","withheld"]) {
+      if(!primary && width<=760) await loc("#dataset").selectOption(trial);
+      else if(!primary) await click(`#tabs [data-trial=${trial}]`);
       const overflow=await page.evaluate(() => document.body.scrollWidth-innerWidth);
       assert.ok(overflow<=1,`Unexpected ${overflow}px overflow at ${width}px in ${trial}`);
     }
@@ -147,6 +153,7 @@ async function inspect(page) {
   if (!preview && existsSync(report)) {
     const anchors = [...readFileSync(report,"utf8").matchAll(/index\.html#([^\s)]+)/g)];
     for (const [,ref] of anchors) {
+      if (primary && !ref.startsWith("hotpot/")) continue;
       await page.goto(url+"#"+ref);
       await ready();
       const [trial,id] = ref.split("/");
@@ -159,7 +166,7 @@ async function inspect(page) {
   assert.equal(await loc("parsererror").count(),0);
   assert.deepEqual(errors,[]);
   assert.deepEqual(network,[]);
-  console.log("Verified all five studies, paired controls, round limits, sources, bookmarks and mobile layouts offline");
+  console.log("Verified", Object.keys(expected).length, "datasets, paired controls, round limits, sources, bookmarks and mobile layouts offline");
 }
 
 (async()=>{

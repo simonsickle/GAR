@@ -33,7 +33,8 @@ const studies = {
 const labels = {
   rag: "One-pass RAG", gar: "One-pass GAR", iterative: "Iterative RAG",
   "refine-rag": "RAG + follow-up", "matched-rag": "Matched RAG", igar: "Iterative GAR",
-  once: "GAR · new reader", early: "GAR · early stop"
+  once: "GAR · new reader", early: "GAR · early stop",
+  "question-once": "RAG · new reader", "question-early": "RAG · early stop"
 };
 const measures = {
   em: ["Exact answer", "Answers are normalized for case, punctuation, articles and whitespace. An empty answer counts as a miss."],
@@ -67,6 +68,7 @@ function switchExperiment(selected, against = "gar", id) {
   control = oneOf(initials(), against, "gar");
   metric = oneOf(removed() ? ["abstain"] : Object.keys(measures).slice(0,4), metric, outcome());
   const options = Object.keys(data.experiments).map(k => [k, studies[k][0]]);
+  $("tabs").hidden = $("dataset").parentElement.hidden = options.length === 1;
   $("model").textContent = exp.model.split("-Q4")[0].replace("Qwen4-35B-A3B","Qwen4");
   $("tabs").innerHTML = options.map(([k, title]) =>
     `<button type="button" data-trial="${k}" aria-pressed="${k === key}">${title}</button>`
@@ -121,7 +123,7 @@ function drawSummary() {
   const extra = !removed();
   const title = metric === "f1" ? "F1" : "Rate";
   const head = extra ? '<th>Time</th><th class="extra">Calls</th><th class="extra">Tokens out</th>' : "<th>Count</th>";
-  const rows = exp.keys.filter(k => !["once","early"].includes(k) || k === control);
+  const rows = exp.keys.filter(k => !["once","early","question-once","question-early"].includes(k) || k === control);
   const board = rows.map(k => {
     const stat = exp.scores[k];
     const value = stat[metric];
@@ -186,16 +188,15 @@ function drawDetails() {
   $("attribution").hidden = key !== "hotpot";
   if (key === "hotpot") {
     const {scores:s, contrasts:c} = data.analysis.attribution;
-    const methods = [
-      ["Question search","question_once","question_loop"],
-      ["Three guesses first","draft_once","draft_loop"]
-    ];
-    $("factor").innerHTML = `<p>Use the same new reader with and without the initial guesses. Either stop after it sees one set of sources, or plan a follow-up before trying to answer.</p>
-    ${table(["Starting point","One pass","With refinement","Change","Time per question"],methods.map(([label,x,y]) =>
-      [label,pct(s[x].em),pct(s[y].em),delta(s[y].em-s[x].em)+" pts",seconds(s[x].seconds)+" → "+seconds(s[y].seconds)]
-    ))}
-    <p>Drafting changed exact answers by ${delta(c.draft_once_minus_question_once.em.difference)} points in one pass and ${delta(c.draft_loop_minus_question_loop.em.difference)} points with refinement. The latter comparison has a paired 95% interval from ${interval(c.draft_loop_minus_question_loop.em.ci95)} points.</p>
-    <p>GAR · new reader pairs the original GAR search with the new reader and stops after one pass. Letting GAR answer immediately and ask for more evidence only if needed reached ${pct(s.draft_early.em)} in ${seconds(s.draft_early.seconds)} on average. Choose GAR · early stop above to compare individual decisions.</p>`;
+    const cell = item => pct(item.em) + " · " + seconds(item.seconds);
+    const policies = [["One pass","once"], ["Early stop","early"], ["Plan first","loop"]];
+    $("factor").innerHTML = `<p>Hold the reader fixed. Change how it starts and when it can answer. Cells show exact answers and mean time per question.</p>
+    ${table(["Policy","Question search","Three guesses first","Effect of guesses","Paired 95% interval"],policies.map(([label,k]) => {
+      const result = c["draft_"+k+"_minus_question_"+k].em;
+      return [label, cell(s["question_"+k]), cell(s["draft_"+k]), delta(result.difference)+" pts", interval(result.ci95)];
+    }))}
+    <p>One pass stops after the first reading. Early stop lets the reader answer immediately or search again. Plan first asks for a follow-up search before attempting an answer.</p>
+    <p>Choose a new reader or early stop in the comparison menu to inspect those individual decisions. The one-pass results use the first reading of each early-stop run.</p>`;
   }
   const special = key === "small" ? `<p>The larger Qwen4 model scored ${pct(data.analysis.model_transfer.qwen4.igar.em)} exact with iterative GAR on these same ${fmt(exp.n)} questions.</p>` : "";
   $("notes").innerHTML = `<p>One-pass RAG searches the question and answers. One-pass GAR proposes three answers before search, then checks them explicitly. Iterative RAG lets that drafter see five passages first.</p>
