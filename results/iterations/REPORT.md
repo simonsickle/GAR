@@ -99,6 +99,36 @@ Values are per question on an Apple M5 Max. Mean times exclude model loading and
 
 **Most of the work finished in two passes.** The planner searched and a reader reviewed the result. Of the 1,500 questions, 63 reached a third pass and 17 reached a fourth. A two-pass cap gave 950 exact answers in 4.71 seconds on average. A three-pass cap gave 968 in 4.76 seconds. The full run gave 970 in 4.78 seconds. The last two passes recovered 20 exact answers and produced 9 more nonmatching answers. These are shorter replays of the recorded decisions. Once the reader accepts an answer, it stops.
 
+## Longer questions on MuSiQue
+
+**Iterative GAR recovered 132 misses and lost 15 exact answers** relative to GAR on 600 MuSiQue-Ans questions. That raised exact match from **14.0% to 33.5%**. The paired 95% interval for the gain was **15.8 to 23.2 points**. These questions reuse some evidence. Resampling the 198 groups connected by a shared reference title gave an interval of **15.4 to 23.9 points**. The largest group contained 31 questions.
+
+Each method searched the same 21,100 paragraphs. Each row below counts answers to the same 600 questions. Matched RAG answered 12 more correctly than iterative GAR. The difference for iterative GAR was −2.0 points, with a paired interval from −5.0 to +1.0.
+
+| Method | Exact | Token F1 | Exact + citations | Other answer | Blank | Mean time |
+|---|---:|---:|---:|---:|---:|---:|
+| One-pass RAG | 62 | 12.5% | 29 | 59 | 479 | 0.74 s |
+| One-pass GAR | 84 | 17.1% | 42 | 78 | 438 | 3.94 s |
+| Iterative RAG | 146 | 28.2% | 81 | 99 | 355 | 4.16 s |
+| Matched RAG | 213 | 44.0% | 115 | 189 | 198 | 6.20 s |
+| **Iterative GAR** | **201** | **42.5%** | **105** | **189** | **210** | **6.16 s** |
+
+**Another search was most useful here.** Ending iterative GAR after the second pass would have yielded 166 exact answers. The third added 25 and the fourth added 10, at a combined cost of 0.98 seconds per question. Those last two passes also added 33 nonmatching answers. Overall, moving from GAR to iterative GAR produced almost as many additional nonmatching answers (111) as additional exact answers (117).
+
+### Where the evidence went
+
+For each group, we checked whether **all** supporting paragraphs appeared in the combined top 20 from each individual search, in any of the contexts the model saw over time, and in the last five displayed together. Each count is out of 200. The first column can include many passages per question. It uses the answer key after inference to diagnose retrieval.
+
+| Steps | All in raw search results | All shown across passes | All in last five | Exact answer | Exact + citations |
+|---|---:|---:|---:|---:|---:|
+| Two | 192 | 151 | 147 | 100 | 75 |
+| Three | 168 | 71 | 65 | 60 | 26 |
+| Four | 111 | 12 | 8 | 41 | 4 |
+
+The four-step results expose a bottleneck. On **99 questions** the searches surfaced all four paragraphs but the model never saw the full set, even across multiple passes. It could also produce an exact answer from incomplete evidence. Only **4 of 41** exact answers included exactly the four reference paragraphs. That motivates a [separate test of generating intermediate claims](../../docs/chains.md) and allocating retrieval slots to each missing link.
+
+[MuSiQue scores](musique/scores.csv) · [Paired estimates](musique/summary.json) · [Stage counts](musique/diagnostics.json) · [Saved predictions](musique/predictions.jsonl.gz)
+
 ## Three cases to inspect
 
 The links below open individual predictions in the local copy of this report. On GitHub, download the explorer, open it in a recent browser and search for the case ID. The HTML includes the results, excerpts and search history.

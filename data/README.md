@@ -36,3 +36,11 @@ There are 15 pilot and 200 evaluation questions per group. Only the question
 text and the 21,100 unlabeled passages can reach inference. The decompositions,
 support flags and per-question shortlists stay outside the index. This is a
 custom retrieval test with the same normalization as the other GAR runs.
+
+## Claim-chain follow-up
+
+Run `.venv/bin/python -m scripts.prepare` and `.venv/bin/python -m scripts.musique` first. Then `.venv/bin/python -m scripts.chain_data` prepares three new question sets, with separate pilot files, under `data/chain-*`. See [selection and overlap](../docs/chains.md#questions-selected-before-inference).
+
+The additional source is [2WikiMultihopQA](https://github.com/Alab-NII/2wikimultihop) by [Ho et al. (2020)](https://aclanthology.org/2020.coling-main.580/). We use the [pinned development Parquet file](https://huggingface.co/datasets/xanhho/2WikiMultihopQA/blob/612bc5039a457880d9e7d84c3b0a4cf154b70e4f/dev.parquet) from the authors' mirror. It lists [Apache License 2.0](../docs/licenses/2wikimultihopqa.txt). Underlying Wikipedia excerpts retain their source attribution and [CC BY-SA terms](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The preparation joins each paragraph's sentences with spaces, deduplicates title and text pairs, and gives each pair a stable ID. Two paragraphs with the same title and different text remain distinct. The annotated sentences identify the exact target paragraphs. We pool all 12,576 development contexts into a 56,687-passage index before selecting the bridge comparisons. Only a question string and the unlabeled index enter the pipeline. Archived results include questions, reference labels, model decisions and selected excerpts, with the modifications described above.

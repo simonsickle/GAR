@@ -97,6 +97,28 @@ class DiagnosticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             attribution(rows, early, 50)
 
+    def test_rankings_are_distinct_from_visible_and_cited_evidence(self):
+        from scripts.iteration_stats import stages
+
+        rows = self.rows(self.case, ("igar",))
+        trace = rows[0]["runs"]["igar"]
+        counts = stages(rows, "igar")
+        self.assertEqual(counts["first_context"], 0)
+        self.assertEqual(counts["joint"], 1)
+        # Simulate a fourth reference lurking at rank six in a later search.
+        rows[0]["case"] = dict(self.case, gold=[*self.case["gold"], "missing"])
+        trace["rounds"][1]["searches"][0]["hits"] = list("cbxyz") + ["missing"]
+        counts = stages(rows, "igar")
+        self.assertEqual(counts["any_ranking_top_5"], 0)
+        self.assertEqual(counts["any_ranking_top_20"], 1)
+        self.assertEqual(counts["ever_shown"], 0)
+        trace["rounds"][1]["retrieved"].append("missing")
+        counts = stages(rows, "igar")
+        self.assertEqual(counts["ever_shown"], 1)
+        self.assertEqual(counts["final_context"], 0)
+        self.assertEqual(counts["exact_citation_set"], 0)
+        self.assertEqual(counts["joint"], 0)
+
     def test_withheld_reports_abstention(self):
         from scripts.iteration_stats import withheld
 

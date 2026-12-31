@@ -562,6 +562,212 @@
       "searches": 1500
     }
   },
+  "stages": {
+    "gar": {
+      "any_ranking_top_1": 695,
+      "any_ranking_top_20": 1312,
+      "any_ranking_top_5": 1153,
+      "ever_shown": 1094,
+      "exact_citation_set": 874,
+      "final_context": 1094,
+      "first_context": 1094,
+      "joint": 596,
+      "n": 1500
+    },
+    "igar": {
+      "any_ranking_top_1": 1216,
+      "any_ranking_top_20": 1468,
+      "any_ranking_top_5": 1431,
+      "ever_shown": 1404,
+      "exact_citation_set": 1186,
+      "final_context": 1393,
+      "first_context": 1094,
+      "joint": 834,
+      "n": 1500
+    },
+    "iterative": {
+      "any_ranking_top_1": 1116,
+      "any_ranking_top_20": 1464,
+      "any_ranking_top_5": 1413,
+      "ever_shown": 1359,
+      "exact_citation_set": 1080,
+      "final_context": 1333,
+      "first_context": 1333,
+      "joint": 739,
+      "n": 1500
+    },
+    "matched-rag": {
+      "any_ranking_top_1": 1237,
+      "any_ranking_top_20": 1477,
+      "any_ranking_top_5": 1450,
+      "ever_shown": 1417,
+      "exact_citation_set": 1202,
+      "final_context": 1398,
+      "first_context": 1333,
+      "joint": 845,
+      "n": 1500
+    },
+    "rag": {
+      "any_ranking_top_1": 0,
+      "any_ranking_top_20": 1095,
+      "any_ranking_top_5": 752,
+      "ever_shown": 752,
+      "exact_citation_set": 627,
+      "final_context": 752,
+      "first_context": 752,
+      "joint": 444,
+      "n": 1500
+    },
+    "refine-rag": {
+      "any_ranking_top_1": 1043,
+      "any_ranking_top_20": 1456,
+      "any_ranking_top_5": 1408,
+      "ever_shown": 1393,
+      "exact_citation_set": 1180,
+      "final_context": 1383,
+      "first_context": 752,
+      "joint": 828,
+      "n": 1500
+    }
+  },
+  "stages_by_group": {
+    "bridge": {
+      "gar": {
+        "any_ranking_top_1": 476,
+        "any_ranking_top_20": 1031,
+        "any_ranking_top_5": 879,
+        "ever_shown": 823,
+        "exact_citation_set": 660,
+        "final_context": 823,
+        "first_context": 823,
+        "joint": 436,
+        "n": 1218
+      },
+      "igar": {
+        "any_ranking_top_1": 959,
+        "any_ranking_top_20": 1187,
+        "any_ranking_top_5": 1152,
+        "ever_shown": 1126,
+        "exact_citation_set": 961,
+        "final_context": 1118,
+        "first_context": 823,
+        "joint": 659,
+        "n": 1218
+      },
+      "iterative": {
+        "any_ranking_top_1": 878,
+        "any_ranking_top_20": 1183,
+        "any_ranking_top_5": 1135,
+        "ever_shown": 1086,
+        "exact_citation_set": 872,
+        "final_context": 1065,
+        "first_context": 1065,
+        "joint": 583,
+        "n": 1218
+      },
+      "matched-rag": {
+        "any_ranking_top_1": 976,
+        "any_ranking_top_20": 1196,
+        "any_ranking_top_5": 1170,
+        "ever_shown": 1138,
+        "exact_citation_set": 974,
+        "final_context": 1121,
+        "first_context": 1065,
+        "joint": 669,
+        "n": 1218
+      },
+      "rag": {
+        "any_ranking_top_1": 0,
+        "any_ranking_top_20": 821,
+        "any_ranking_top_5": 542,
+        "ever_shown": 542,
+        "exact_citation_set": 463,
+        "final_context": 542,
+        "first_context": 542,
+        "joint": 316,
+        "n": 1218
+      },
+      "refine-rag": {
+        "any_ranking_top_1": 817,
+        "any_ranking_top_20": 1175,
+        "any_ranking_top_5": 1132,
+        "ever_shown": 1115,
+        "exact_citation_set": 951,
+        "final_context": 1106,
+        "first_context": 542,
+        "joint": 654,
+        "n": 1218
+      }
+    },
+    "comparison": {
+      "gar": {
+        "any_ranking_top_1": 219,
+        "any_ranking_top_20": 281,
+        "any_ranking_top_5": 274,
+        "ever_shown": 271,
+        "exact_citation_set": 214,
+        "final_context": 271,
+        "first_context": 271,
+        "joint": 160,
+        "n": 282
+      },
+      "igar": {
+        "any_ranking_top_1": 257,
+        "any_ranking_top_20": 281,
+        "any_ranking_top_5": 279,
+        "ever_shown": 278,
+        "exact_citation_set": 225,
+        "final_context": 275,
+        "first_context": 271,
+        "joint": 175,
+        "n": 282
+      },
+      "iterative": {
+        "any_ranking_top_1": 238,
+        "any_ranking_top_20": 281,
+        "any_ranking_top_5": 278,
+        "ever_shown": 273,
+        "exact_citation_set": 208,
+        "final_context": 268,
+        "first_context": 268,
+        "joint": 156,
+        "n": 282
+      },
+      "matched-rag": {
+        "any_ranking_top_1": 261,
+        "any_ranking_top_20": 281,
+        "any_ranking_top_5": 280,
+        "ever_shown": 279,
+        "exact_citation_set": 228,
+        "final_context": 277,
+        "first_context": 268,
+        "joint": 176,
+        "n": 282
+      },
+      "rag": {
+        "any_ranking_top_1": 0,
+        "any_ranking_top_20": 274,
+        "any_ranking_top_5": 210,
+        "ever_shown": 210,
+        "exact_citation_set": 164,
+        "final_context": 210,
+        "first_context": 210,
+        "joint": 128,
+        "n": 282
+      },
+      "refine-rag": {
+        "any_ranking_top_1": 226,
+        "any_ranking_top_20": 281,
+        "any_ranking_top_5": 276,
+        "ever_shown": 278,
+        "exact_citation_set": 229,
+        "final_context": 277,
+        "first_context": 210,
+        "joint": 174,
+        "n": 282
+      }
+    }
+  },
   "usage": {
     "gar": {
       "calls": 3000,

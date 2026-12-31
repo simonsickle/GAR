@@ -348,6 +348,80 @@
     }
   },
   "identical_openings": {},
+  "stages": {
+    "igar": {
+      "any_ranking_top_1": 826,
+      "any_ranking_top_20": 1410,
+      "any_ranking_top_5": 1287,
+      "ever_shown": 1268,
+      "exact_citation_set": 1076,
+      "final_context": 1266,
+      "first_context": 1094,
+      "joint": 758,
+      "n": 1500
+    },
+    "refine-rag": {
+      "any_ranking_top_1": 277,
+      "any_ranking_top_20": 1308,
+      "any_ranking_top_5": 1128,
+      "ever_shown": 1123,
+      "exact_citation_set": 971,
+      "final_context": 1120,
+      "first_context": 752,
+      "joint": 688,
+      "n": 1500
+    }
+  },
+  "stages_by_group": {
+    "bridge": {
+      "igar": {
+        "any_ranking_top_1": 604,
+        "any_ranking_top_20": 1129,
+        "any_ranking_top_5": 1011,
+        "ever_shown": 993,
+        "exact_citation_set": 850,
+        "final_context": 991,
+        "first_context": 823,
+        "joint": 581,
+        "n": 1218
+      },
+      "refine-rag": {
+        "any_ranking_top_1": 252,
+        "any_ranking_top_20": 1029,
+        "any_ranking_top_5": 878,
+        "ever_shown": 871,
+        "exact_citation_set": 753,
+        "final_context": 869,
+        "first_context": 542,
+        "joint": 520,
+        "n": 1218
+      }
+    },
+    "comparison": {
+      "igar": {
+        "any_ranking_top_1": 222,
+        "any_ranking_top_20": 281,
+        "any_ranking_top_5": 276,
+        "ever_shown": 275,
+        "exact_citation_set": 226,
+        "final_context": 275,
+        "first_context": 271,
+        "joint": 177,
+        "n": 282
+      },
+      "refine-rag": {
+        "any_ranking_top_1": 25,
+        "any_ranking_top_20": 279,
+        "any_ranking_top_5": 250,
+        "ever_shown": 252,
+        "exact_citation_set": 218,
+        "final_context": 251,
+        "first_context": 210,
+        "joint": 168,
+        "n": 282
+      }
+    }
+  },
   "usage": {
     "igar": {
       "calls": 3276,

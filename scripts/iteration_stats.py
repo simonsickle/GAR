@@ -106,6 +106,26 @@ def openings(rows, method, control):
     return {key: sum(same(r, key) for r in rows) for key in ("drafts", "retrieved", "searches")}
 
 
+def stages(rows, method):
+    """Count inclusion in any raw ranking, any displayed context and the final context."""
+    counts = Counter()
+    for row in rows:
+        t = row["runs"][method]
+        gold = set(row["case"]["gold"])
+        steps = t.get("rounds", [])
+        searches = [s for frame in (t, *steps) for s in frame["searches"]]
+        shown = set(t["initial"] + t["retrieved"]).union(*(s["retrieved"] for s in steps))
+        for top in (1, 5, 20):
+            pool = set().union(*(s["hits"][:top] for s in searches))
+            counts[f"any_ranking_top_{top}"] += gold <= pool
+        counts["first_context"] += gold <= set((steps[0] if steps else t)["retrieved"])
+        counts["ever_shown"] += gold <= shown
+        counts["final_context"] += gold <= set(t["retrieved"])
+        counts["exact_citation_set"] += gold == set(t["citations"])
+        counts["joint"] += score(t, row["case"])["grounded_em"]
+    return {"n": len(rows), **counts}
+
+
 def diagnostics(rows, titles, draws=5000):
     methods = list(rows[0]["runs"])
     measured = {m: metrics(rows, m) for m in methods}
@@ -141,6 +161,13 @@ def diagnostics(rows, titles, draws=5000):
     results = {"depth": loops, "usage": costs}
     if missing or "igar" not in methods:
         return results
+    results["stages"] = {m: stages(rows, m) for m in methods}
+    labels = sorted({row["case"]["group"] for row in rows})
+    if len(labels) > 1:
+        results["stages_by_group"] = {
+            label: {m: stages([r for r in rows if r["case"]["group"] == label], m) for m in methods}
+            for label in labels
+        }
     groups = clusters([r["case"] for r in rows], titles)
     results["clustered_em"] = {
         method: clustered_interval(

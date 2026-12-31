@@ -20,6 +20,8 @@ All six methods used the same local model and corpus. They differed in how often
 
 **When is it worth guessing?** With the same reader and only one round of retrieval, drafting first helped by 10.9 points. When the reader could request more evidence, the gap fell to 2.0 points. Planning a follow-up before answering narrowed it to 0.1. For a faster option, `--method refine-rag --early-stop` scored 59.9% in 1.51 seconds. See [the paired reader comparison](results/iterations/REPORT.md#what-did-the-first-three-guesses-add).
 
+**Can it follow a longer chain?** On 600 MuSiQue questions, iteration raised GAR from **84 to 201 exact answers**. The four-step questions exposed a weakness. Of 200, iterative GAR got 41 answers right but only four with the exact set of supporting paragraphs. See [where the evidence went](results/iterations/REPORT.md#where-the-evidence-went) and the [next experiment](docs/chains.md).
+
 ## Iterative GAR
 
 Use `--method igar` to let evidence change the next search. A first pass might identify the author of a book. GAR keeps the book record, searches for the newly identified author, then reads both passages to answer a question about the author's birthplace. The reader can ask for another missing fact. It sees the question and the current sources only. The final citations include exact excerpts selected by sentence number.
